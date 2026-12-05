@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="liquid-glass">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>CloudCode OSS</title>
+  <link rel="icon" type="image/png" href="../assets/icon32.png">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-orb sky-orb-1"></div>
+    <div class="sky-orb sky-orb-2"></div>
+    <div class="sky-orb sky-orb-3"></div>
+  </div>
+
+  <main class="popup-shell">
+    <!-- Top Header & Live Telemetry -->
+    <header class="glass-panel header-card">
+      <div class="header-top">
+        <div class="brand-lockup">
+          <div class="brand-icon-wrap">
+            <img id="brandLogo" class="brand-logo" src="../assets/cloudcode-logo.png" alt="CloudCode">
+            <svg id="brandLogoFallback" class="brand-logo-fallback hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <span class="brand-title">CloudCode</span>
+              <span class="brand-badge">OSS</span>
+            </div>
+            <span class="brand-sub" id="wsUrlLabel">ws://127.0.0.1:17615/ws</span>
+          </div>
+        </div>
+
+        <button id="themeToggleBtn" class="theme-pill-btn" type="button" title="Toggle Liquid Glass / Cloud Sky theme">
+          <span id="themeSwatch" class="theme-dot-swatch" data-swatch="liquid-glass"></span>
+          <span id="themeLabel">Liquid</span>
+        </button>
+      </div>
+
+      <div class="status-row">
+        <span id="bridgePill" class="status-pill is-disconnected" title="Desktop Bridge status">
+          <span class="status-dot"></span>
+          <span id="bridgeStatusText">Disconnected</span>
+        </span>
+        <span id="toolsPill" class="meta-pill" title="Discovered MCP tools">
+          <svg class="mini-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+          <span id="toolsCountText">0 tools</span>
+        </span>
+        <span id="siteChip" class="meta-pill site-chip" title="Active AI browser tab">
+          <span class="site-dot"></span>
+          <span id="siteNameText">Checking tab...</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Primary HUD Actions -->
+    <section class="actions-grid" aria-label="HUD Controls">
+      <button id="injectPromptBtn" class="btn btn-primary" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/>
+        </svg>
+        <span>Connect AI</span>
+      </button>
+      <button id="toggleDrawerBtn" class="btn btn-glass" type="button">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3"/>
+          <line x1="15" y1="4" x2="15" y2="20"/>
+        </svg>
+        <span>Toggle HUD Drawer</span>
+      </button>
+    </section>
+
+    <div id="feedbackBanner" class="feedback-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Execution Mode & Max Turns -->
+    <section class="glass-panel section-card" aria-label="Agent Mode">
+      <div class="section-head">
+        <span class="section-title">Agent Execution Mode</span>
+        <span id="modeBadge" class="mode-badge is-auto">AUTO</span>
+      </div>
+
+      <div class="tahoe-segmented mode-segmented" role="group" aria-label="Execution Mode">
+        <button id="modeAskBtn" class="seg-btn" type="button" data-mode="ask">Manual Approve (ASK)</button>
+        <button id="modeAutoBtn" class="seg-btn active" type="button" data-mode="auto">Auto-Run (AUTO)</button>
+      </div>
+
+      <div class="turns-row">
+        <span class="field-label">Max Auto Turns</span>
+        <div class="tahoe-segmented turns-segmented" role="group" aria-label="Max Turns">
+          <button class="seg-btn seg-turn" type="button" data-turns="4">4</button>
+          <button class="seg-btn seg-turn" type="button" data-turns="8">8</button>
+          <button class="seg-btn seg-turn active" type="button" data-turns="12">12</button>
+          <button class="seg-btn seg-turn" type="button" data-turns="20">20</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Glass Material & Desktop Appearance Sync -->
+    <section class="glass-panel section-card" aria-label="Appearance">
+      <div class="section-head">
+        <span class="section-title">Glass Material</span>
+        <span class="section-hint">4 surfaces</span>
+      </div>
+      <div class="tahoe-segmented glass-segmented" role="group" aria-label="Glass Material">
+        <button class="seg-btn seg-glass" type="button" data-glass="clear">Clear</button>
+        <button class="seg-btn seg-glass" type="button" data-glass="frosted">Frosted</button>
+        <button class="seg-btn seg-glass" type="button" data-glass="pearl">Pearl</button>
+        <button class="seg-btn seg-glass" type="button" data-glass="reflective">Reflective</button>
+      </div>
+
+      <div class="desktop-sync-row">
+        <label class="sync-switch-label" for="followDesktopThemeToggle">
+          <span class="sync-switch-copy">
+            <span class="field-label">Follow Desktop Theme</span>
+            <span class="sync-hint">Syncs theme, glass and accents from CloudCode Desktop</span>
+          </span>
+          <span class="sync-switch">
+            <input id="followDesktopThemeToggle" type="checkbox" checked>
+            <span class="sync-switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="accents-row">
+        <span class="field-label">Accent Colors</span>
+        <div class="accent-swatches" role="group" aria-label="HUD Accent Colors">
+          <label class="accent-swatch" title="Accent 1">
+            <input id="accent1Input" type="color" value="#2096ff">
+            <span class="accent-swatch-dot" id="accent1Dot"></span>
+          </label>
+          <label class="accent-swatch" title="Accent 2">
+            <input id="accent2Input" type="color" value="#0a84ff">
+            <span class="accent-swatch-dot" id="accent2Dot"></span>
+          </label>
+          <label class="accent-swatch" title="Accent 3">
+            <input id="accent3Input" type="color" value="#94c5ff">
+            <span class="accent-swatch-dot" id="accent3Dot"></span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desktop Bridge Port & Reconnect -->
+    <section class="glass-panel section-card" aria-label="Desktop Bridge Port">
+      <div class="section-head">
+        <span class="section-title">Desktop Bridge Port</span>
+        <div class="port-presets">
+          <button id="presetDesktopBtn" class="preset-pill active" type="button" data-port="17615">17615 Desktop</button>
+          <button id="presetLegacyBtn" class="preset-pill" type="button" data-port="17613">17613 Legacy</button>
+        </div>
+      </div>
+
+      <div class="port-controls">
+        <label class="sr-only" for="portInput">Bridge WebSocket Port</label>
+        <input id="portInput" class="glass-input mono" type="number" min="1024" max="65535" step="1" value="17615" placeholder="17615">
+        <button id="reconnectBtn" class="btn btn-glass btn-compact" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"/>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          <span>Reconnect</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Quick Launch AI Platforms -->
+    <section class="glass-panel section-card" aria-label="Quick Launch AI">
+      <div class="section-head">
+        <span class="section-title">Quick Launch AI</span>
+        <span class="section-hint">Opens in new tab</span>
+      </div>
+      <div id="aiLaunchGrid" class="ai-grid">
+        <button class="ai-chip" type="button" data-ai="gemini"><span class="ai-dot ai-gemini"></span><span>Gemini</span></button>
+        <button class="ai-chip" type="button" data-ai="aistudio"><span class="ai-dot ai-aistudio"></span><span>AI Studio</span></button>
+        <button class="ai-chip" type="button" data-ai="chatgpt"><span class="ai-dot ai-chatgpt"></span><span>ChatGPT</span></button>
+        <button class="ai-chip" type="button" data-ai="claude"><span class="ai-dot ai-claude"></span><span>Claude</span></button>
+        <button class="ai-chip" type="button" data-ai="arena"><span class="ai-dot ai-arena"></span><span>Arena</span></button>
+        <button class="ai-chip" type="button" data-ai="deepseek"><span class="ai-dot ai-deepseek"></span><span>DeepSeek</span></button>
+        <button class="ai-chip" type="button" data-ai="kimi"><span class="ai-dot ai-kimi"></span><span>Kimi</span></button>
+        <button class="ai-chip" type="button" data-ai="qwen"><span class="ai-dot ai-qwen"></span><span>Qwen</span></button>
+        <button class="ai-chip" type="button" data-ai="grok"><span class="ai-dot ai-grok"></span><span>Grok</span></button>
+        <button class="ai-chip" type="button" data-ai="perplexity"><span class="ai-dot ai-perplexity"></span><span>Perplexity</span></button>
+        <button class="ai-chip" type="button" data-ai="mistral"><span class="ai-dot ai-mistral"></span><span>Mistral</span></button>
+        <button class="ai-chip" type="button" data-ai="zai"><span class="ai-dot ai-zai"></span><span>Z.ai</span></button>
+      </div>
+    </section>
+
+    <footer class="popup-footer">
+      <span>CloudCode Desktop OSS</span>
+      <span>MIT License</span>
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "id": "stud-cottage",
+  "title": "Stud Cottage",
+  "kind": "model3d",
+  "tags": [
+    "stud",
+    "house"
+  ],
+  "summary": "{\"name\":\"StudCottage\"}",
+  "content": "{\"name\":\"StudCottage\"}",
+  "createdAt": "2026-12-03T08:44:31Z",
+  "updatedAt": "2026-12-05T13:33:52Z"
+}
