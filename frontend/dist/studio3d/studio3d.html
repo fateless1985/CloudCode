@@ -1,0 +1,761 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- CloudCode 3D Studio — Built-in Zero-Blender 3D Modeling, Lighting, Texture & Export Studio -->
+<html lang="en" data-theme="liquid-glass">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CloudCode 3D Studio</title>
+  <link rel="icon" href="../assets/cloudcode-logo.png" />
+  <link rel="stylesheet" href="studio3d.css" />
+</head>
+<body>
+  <div id="studio-app" class="studio-app">
+    <!-- TOP TOOLBAR -->
+    <header class="topbar" role="banner">
+      <div class="topbar-group topbar-brand">
+        <span class="brand-logo" role="img" aria-label="CloudCode"></span>
+        <div class="brand-meta">
+          <span class="brand-title">CloudCode <strong>3D</strong></span>
+        </div>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <input
+          id="model-name-input"
+          class="model-name-input"
+          type="text"
+          value="HighPolyGTSupercar"
+          spellcheck="false"
+          aria-label="Model Name"
+          data-i18n-placeholder="modelNamePlaceholder"
+          placeholder="Model name"
+        />
+      </div>
+
+      <div class="topbar-group topbar-menus">
+        <!-- + Add Primitive Dropdown -->
+        <div class="menu-anchor" id="add-menu-wrap">
+          <button type="button" id="btn-add-menu" class="tb-btn tb-btn-accent-soft" aria-haspopup="true" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span data-i18n="add">Add</span>
+            <svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="add-menu" class="popover-menu" role="menu" hidden>
+            <div class="menu-section-label" data-i18n="primitives">Primitives</div>
+            <button type="button" class="menu-item" data-add-type="box" role="menuitem">
+              <span class="mi-icon">■</span><span class="mi-label" data-i18n="primBox">Box / Cube</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="sphere" role="menuitem">
+              <span class="mi-icon">●</span><span class="mi-label" data-i18n="primSphere">Sphere</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="cylinder" role="menuitem">
+              <span class="mi-icon">◯</span><span class="mi-label" data-i18n="primCylinder">Cylinder</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="cone" role="menuitem">
+              <span class="mi-icon">▲</span><span class="mi-label" data-i18n="primCone">Cone</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="torus" role="menuitem">
+              <span class="mi-icon">◎</span><span class="mi-label" data-i18n="primTorus">Torus</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="capsule" role="menuitem">
+              <span class="mi-icon">▬</span><span class="mi-label" data-i18n="primCapsule">Capsule</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="plane" role="menuitem">
+              <span class="mi-icon">▭</span><span class="mi-label" data-i18n="primPlane">Plane</span>
+            </button>
+            <div class="menu-divider"></div>
+            <div class="menu-section-label" data-i18n="advancedShapes">Sculpted &amp; Hierarchy</div>
+            <button type="button" class="menu-item" data-add-type="bevelBox" data-add="bevelBox" role="menuitem">
+              <span class="mi-icon">▣</span><span class="mi-label" data-i18n="primBevelBox">Bevel Box</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="wheel" data-add="wheel" role="menuitem">
+              <span class="mi-icon">◎</span><span class="mi-label" data-i18n="primWheel">Pro Wheel</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="loft" data-add="loft" role="menuitem">
+              <span class="mi-icon">〜</span><span class="mi-label" data-i18n="primLoft">Smooth Loft</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="lathe" role="menuitem">
+              <span class="mi-icon">◠</span><span class="mi-label" data-i18n="primLathe">Lathe (Revolve)</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="extrude" role="menuitem">
+              <span class="mi-icon">★</span><span class="mi-label" data-i18n="primExtrude">Extrude (Beveled)</span>
+            </button>
+            <button type="button" class="menu-item" data-add-type="group" role="menuitem">
+              <span class="mi-icon">◫</span><span class="mi-label" data-i18n="primGroup">Empty Group</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Starter Models Dropdown -->
+        <div class="menu-anchor" id="starters-menu-wrap">
+          <button type="button" id="btn-starters-menu" class="tb-btn" aria-haspopup="true" aria-expanded="false" title="Starter Models">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg>
+            <span class="btn-label-full">Starter Models</span>
+            <span class="btn-label-short">Starters</span>
+            <svg class="caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="starters-menu" class="popover-menu popover-wide" role="menu" hidden>
+            <div class="menu-section-label" data-i18n="showcasePresets">Procedural Showcase Models</div>
+            <button type="button" class="menu-item menu-item-rich" data-starter="sports_car" role="menuitem">
+              <span class="mi-icon">▤</span>
+              <span class="mi-text">
+                <strong data-i18n="starterCar">High-Poly GT Supercar</strong>
+                <small data-i18n="starterCarDesc">Sculpted lofted monocoque, carbon aero, conformal LEDs &amp; forged Y-spoke wheels</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="f1_racer" role="menuitem">
+              <span class="mi-icon">◆</span>
+              <span class="mi-text">
+                <strong data-i18n="starterF1">F1 Open-Wheel Racer</strong>
+                <small data-i18n="starterF1Desc">Exposed wishbone suspension, titanium halo, DRS twin wing &amp; wide slicks</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="le_mans_lmp" role="menuitem">
+              <span class="mi-icon">★</span>
+              <span class="mi-text">
+                <strong data-i18n="starterLmp">Le Mans Hypercar</strong>
+                <small data-i18n="starterLmpDesc">LMDh fender pontoons, dorsal shark fin, bubble canopy &amp; Venturi aero</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="cyberpunk_car" role="menuitem">
+              <span class="mi-icon">✦</span>
+              <span class="mi-text">
+                <strong data-i18n="starterCyber">Cyberpunk Interceptor</strong>
+                <small data-i18n="starterCyberDesc">Low wedge monocoque, full-width neon lightbars &amp; twin jet thrusters</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="crystal_sword" role="menuitem">
+              <span class="mi-icon">†</span>
+              <span class="mi-text">
+                <strong data-i18n="starterSword">Fantasy Crystal Sword</strong>
+                <small data-i18n="starterSwordDesc">Beveled crystal blade, gilded crossguard &amp; rune pedestal</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="treasure_chest" role="menuitem">
+              <span class="mi-icon">▣</span>
+              <span class="mi-text">
+                <strong data-i18n="starterChest">Stud Treasure Chest</strong>
+                <small data-i18n="starterChestDesc">Roblox studs + oak planks, forged iron &amp; glowing gems</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="pine_tree" role="menuitem">
+              <span class="mi-icon">▲</span>
+              <span class="mi-text">
+                <strong data-i18n="starterTree">Stylized Pine Tree</strong>
+                <small data-i18n="starterTreeDesc">Tiered foliage, lantern branch, mushrooms &amp; stone plinth</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="scifi_crate" role="menuitem">
+              <span class="mi-icon">⬡</span>
+              <span class="mi-text">
+                <strong>Sci-Fi Supply Crate</strong>
+                <small>Beveled titanium armor, glowing cyan telemetry strips &amp; latch bars</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="cozy_campfire" role="menuitem">
+              <span class="mi-icon">🔥</span>
+              <span class="mi-text">
+                <strong>Cozy Campfire</strong>
+                <small>Stone fire ring, crossed charred logs, glowing embers &amp; layered flames</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="medieval_lantern" role="menuitem">
+              <span class="mi-icon">✦</span>
+              <span class="mi-text">
+                <strong>Medieval Street Lantern</strong>
+                <small>Wrought-iron post, curved bracket, gilded cage &amp; warm glowing core</small>
+              </span>
+            </button>
+            <button type="button" class="menu-item menu-item-rich" data-starter="crystal_pedestal" role="menuitem">
+              <span class="mi-icon">◆</span>
+              <span class="mi-text">
+                <strong>Arcane Crystal Pedestal</strong>
+                <small>Stepped marble dais, gilded rune pillars &amp; glowing crystal cluster</small>
+              </span>
+            </button>
+            <div class="menu-divider"></div>
+            <button type="button" class="menu-item menu-item-danger" id="btn-clear-scene" role="menuitem">
+              <span class="mi-icon">✕</span><span class="mi-label" data-i18n="newEmptyScene">New Empty Scene</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <span class="topbar-sep" aria-hidden="true"></span>
+
+      <!-- Shading Mode Pills -->
+      <div class="segmented" id="shading-pills" role="group" aria-label="Shading Mode">
+        <button type="button" class="seg-btn active" data-shading="rendered" data-i18n="rendered">Rendered</button>
+        <button type="button" class="seg-btn" data-shading="solid" data-i18n="solid">Solid</button>
+        <button type="button" class="seg-btn" data-shading="wireframe" data-i18n="wireframe">Wireframe</button>
+      </div>
+
+      <!-- Camera View Pills -->
+      <div class="segmented" id="camera-pills" role="group" aria-label="Camera Views">
+        <button type="button" class="seg-btn active" data-cam="three_quarter">3/4</button>
+        <button type="button" class="seg-btn" data-cam="front" data-i18n="camFront">Front</button>
+        <button type="button" class="seg-btn" data-cam="side" data-i18n="camSide">Side</button>
+        <button type="button" class="seg-btn" data-cam="back" data-i18n="camRear">Rear</button>
+        <button type="button" class="seg-btn" data-cam="top" data-i18n="camTop">Top</button>
+        <button type="button" class="seg-btn" data-cam="frame" title="Frame / Reset Camera (F)" data-i18n="camFrame">Frame</button>
+      </div>
+
+      <div class="topbar-spacer"></div>
+
+      <!-- Viewport Utilities & Actions -->
+      <div class="topbar-group topbar-actions">
+        <button type="button" id="btn-toggle-grid" class="tb-icon-btn active" title="Toggle Grid (G)" aria-pressed="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        </button>
+        <button type="button" id="btn-toggle-floor" class="tb-icon-btn active" title="Toggle Floor Shadows" aria-pressed="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="17" rx="8" ry="3"/><circle cx="12" cy="9" r="4"/></svg>
+        </button>
+        <button type="button" id="btn-toggle-turntable" class="tb-icon-btn" title="Auto-Rotate Turntable" aria-pressed="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        </button>
+        <button type="button" id="btn-toggle-theme" class="tb-icon-btn" title="Switch Theme" aria-label="Switch Theme">
+          <svg id="icon-theme-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-theme-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button type="button" id="btn-screenshot" class="tb-btn" title="Save Viewport Screenshot (PNG)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span class="btn-label-hide-narrow">Screenshot</span>
+        </button>
+        <button type="button" id="btn-open-export" class="tb-btn tb-btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="export">Export</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-PANE WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT SIDEBAR: SCENE OUTLINER -->
+      <aside class="sidebar sidebar-left" aria-label="Scene Outliner">
+        <div class="panel-header">
+          <h2 class="panel-title" data-i18n="sceneOutliner">Scene Outliner</h2>
+          <div class="panel-header-actions">
+            <button type="button" id="btn-quick-add-box" class="mini-icon-btn" title="Add Box">+■</button>
+            <button type="button" id="btn-quick-add-group" class="mini-icon-btn" title="Add Group">+◫</button>
+          </div>
+        </div>
+        <div class="outliner-search-wrap">
+          <input id="outliner-filter" class="compact-input" type="search" placeholder="Filter parts..." data-i18n-placeholder="filterParts" aria-label="Filter parts" />
+        </div>
+        <div id="outliner-tree" class="outliner-tree" role="tree" aria-label="Model Hierarchy"></div>
+        <footer class="stats-footer" aria-label="Model Statistics">
+          <div class="stats-grid">
+            <div class="stat-cell">
+              <span class="stat-label" data-i18n="statParts">Parts</span>
+              <strong id="stat-parts" class="stat-val">0</strong>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-i18n="statTris">Triangles</span>
+              <strong id="stat-tris" class="stat-val">0</strong>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-i18n="statVerts">Vertices</span>
+              <strong id="stat-verts" class="stat-val">0</strong>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label" data-i18n="statScale">Unit</span>
+              <strong class="stat-val">1m = 3.57st</strong>
+            </div>
+          </div>
+          <div class="bounds-readout">
+            <div class="bounds-row">
+              <span class="bounds-tag">Meters</span>
+              <code id="stat-bounds-m">0.00 × 0.00 × 0.00 m</code>
+            </div>
+            <div class="bounds-row">
+              <span class="bounds-tag bounds-tag-roblox">Roblox</span>
+              <code id="stat-bounds-studs">0.0 × 0.0 × 0.0 studs</code>
+            </div>
+          </div>
+        </footer>
+      </aside>
+
+      <!-- CENTER VIEWPORT -->
+      <section class="viewport-pane" id="viewport-wrap" aria-label="3D Viewport">
+        <canvas id="viewport"></canvas>
+
+        <!-- Top-left viewport badge -->
+        <div class="vp-hud-top">
+          <span class="vp-pill" id="hud-preset-badge">Studio 3-Point</span>
+          <span class="vp-pill" id="hud-shading-badge">Rendered</span>
+          <span class="vp-pill vp-pill-selected" id="hud-selection-badge" hidden>Selected: —</span>
+        </div>
+
+        <!-- Bottom-left navigation hint -->
+        <div class="vp-hint" id="vp-hint" data-i18n="viewportHint">
+          LMB Orbit · RMB / Shift+Drag Pan · Wheel Zoom · Click Select · F Frame
+        </div>
+
+        <!-- Toast container -->
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: INSPECTOR TABS -->
+      <aside class="sidebar sidebar-right" aria-label="Inspector">
+        <div class="inspector-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="transform" role="tab" aria-selected="true" data-i18n="tabTransform">Transform</button>
+          <button type="button" class="tab-btn" data-tab="material" role="tab" aria-selected="false" data-i18n="tabMaterial">Material</button>
+          <button type="button" class="tab-btn" data-tab="rig" role="tab" aria-selected="false" data-i18n="tabRig">Rig</button>
+          <button type="button" class="tab-btn" data-tab="lighting" role="tab" aria-selected="false" data-i18n="tabLighting">Lighting</button>
+        </div>
+
+        <div class="inspector-body">
+          <!-- TAB 1: TRANSFORM -->
+          <div id="tab-transform" class="tab-pane active" role="tabpanel">
+            <div id="transform-empty" class="empty-inspector">
+              <div class="empty-icon">◇</div>
+              <p data-i18n="selectPartHint">Click any part in the viewport or outliner to inspect and edit its transform.</p>
+            </div>
+
+            <div id="transform-controls" hidden>
+              <div class="prop-section">
+                <div class="prop-row-inline">
+                  <input id="prop-name" class="compact-input prop-name-field" type="text" aria-label="Object Name" />
+                  <span id="prop-type-badge" class="type-badge">Mesh</span>
+                </div>
+                <div class="action-bar-2">
+                  <button type="button" id="btn-sel-duplicate" class="sm-btn" data-i18n="duplicate">Duplicate</button>
+                  <button type="button" id="btn-sel-delete" class="sm-btn sm-btn-danger" data-i18n="delete">Delete</button>
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="section-head">
+                  <span data-i18n="position">Position (m)</span>
+                  <button type="button" class="link-btn" id="btn-reset-pos" data-i18n="reset">Reset</button>
+                </div>
+                <div class="vec3-rows">
+                  <div class="axis-row">
+                    <span class="axis-chip axis-x">X</span>
+                    <input type="range" id="pos-x-range" min="-15" max="15" step="0.02" />
+                    <input type="number" id="pos-x-num" step="0.05" class="num-input" />
+                  </div>
+                  <div class="axis-row">
+                    <span class="axis-chip axis-y">Y</span>
+                    <input type="range" id="pos-y-range" min="-10" max="15" step="0.02" />
+                    <input type="number" id="pos-y-num" step="0.05" class="num-input" />
+                  </div>
+                  <div class="axis-row">
+                    <span class="axis-chip axis-z">Z</span>
+                    <input type="range" id="pos-z-range" min="-15" max="15" step="0.02" />
+                    <input type="number" id="pos-z-num" step="0.05" class="num-input" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="section-head">
+                  <span data-i18n="rotation">Rotation (°)</span>
+                  <button type="button" class="link-btn" id="btn-reset-rot" data-i18n="reset">Reset</button>
+                </div>
+                <div class="vec3-rows">
+                  <div class="axis-row">
+                    <span class="axis-chip axis-x">X</span>
+                    <input type="range" id="rot-x-range" min="-180" max="180" step="1" />
+                    <input type="number" id="rot-x-num" step="1" class="num-input" />
+                  </div>
+                  <div class="axis-row">
+                    <span class="axis-chip axis-y">Y</span>
+                    <input type="range" id="rot-y-range" min="-180" max="180" step="1" />
+                    <input type="number" id="rot-y-num" step="1" class="num-input" />
+                  </div>
+                  <div class="axis-row">
+                    <span class="axis-chip axis-z">Z</span>
+                    <input type="range" id="rot-z-range" min="-180" max="180" step="1" />
+                    <input type="number" id="rot-z-num" step="1" class="num-input" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="section-head">
+                  <span data-i18n="scale">Scale</span>
+                  <label class="inline-check">
+                    <input type="checkbox" id="scale-uniform-lock" />
+                    <span data-i18n="uniform">Uniform</span>
+                  </label>
+                </div>
+                <div class="vec3-rows">
+                  <div class="axis-row">
+                    <span class="axis-chip axis-x">X</span>
+                    <input type="range" id="scale-x-range" min="0.05" max="6" step="0.02" />
+                    <input type="number" id="scale-x-num" step="0.05" min="0.01" class="num-input" />
+                  </div>
+                  <div class="axis-row">
+                    <span class="axis-chip axis-y">Y</span>
+                    <input type="range" id="scale-y-range" min="0.05" max="6" step="0.02" />
+                    <input type="number" id="scale-y-num" step="0.05" min="0.01" class="num-input" />
+                  </div>
+                  <div class="axis-row">
+                    <span class="axis-chip axis-z">Z</span>
+                    <input type="range" id="scale-z-range" min="0.05" max="6" step="0.02" />
+                    <input type="number" id="scale-z-num" step="0.05" min="0.01" class="num-input" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="section-head"><span data-i18n="quickAlign">Quick Alignment</span></div>
+                <div class="action-bar-2">
+                  <button type="button" id="btn-snap-floor" class="sm-btn" data-i18n="snapFloor">Snap to Floor (Y=0)</button>
+                  <button type="button" id="btn-center-xz" class="sm-btn" data-i18n="centerXZ">Center X / Z</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: MATERIAL & TEXTURE -->
+          <div id="tab-material" class="tab-pane" role="tabpanel" hidden>
+            <div id="material-empty" class="empty-inspector">
+              <div class="empty-icon">◐</div>
+              <p data-i18n="selectMatHint">Select a mesh (or group) to edit its PBR material and procedural texture.</p>
+            </div>
+
+            <div id="material-controls" hidden>
+              <div id="material-group-note" class="info-banner" hidden data-i18n="groupMatNote">
+                Editing a Group applies material changes to all meshes inside it.
+              </div>
+
+              <div class="prop-section">
+                <div class="section-head"><span data-i18n="pbrSurface">PBR Surface</span></div>
+                <div class="color-row">
+                  <span data-i18n="baseColor">Base Color</span>
+                  <div class="color-input-wrap">
+                    <input type="color" id="mat-color" value="#cccccc" />
+                    <code id="mat-color-hex">#cccccc</code>
+                  </div>
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><span data-i18n="metalness">Metalness</span><output id="mat-metalness-val">0.15</output></div>
+                  <input type="range" id="mat-metalness" min="0" max="1" step="0.01" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><span data-i18n="roughness">Roughness</span><output id="mat-roughness-val">0.45</output></div>
+                  <input type="range" id="mat-roughness" min="0" max="1" step="0.01" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><span data-i18n="clearcoat">Clearcoat</span><output id="mat-clearcoat-val">0.00</output></div>
+                  <input type="range" id="mat-clearcoat" min="0" max="1" step="0.01" />
+                </div>
+
+                <div class="slider-row">
+                  <div class="slider-head"><span data-i18n="opacity">Opacity</span><output id="mat-opacity-val">1.00</output></div>
+                  <input type="range" id="mat-opacity" min="0.05" max="1" step="0.01" />
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="section-head"><span data-i18n="emissiveGlow">Emissive Glow</span></div>
+                <div class="color-row">
+                  <span data-i18n="emissiveColor">Emissive Color</span>
+                  <div class="color-input-wrap">
+                    <input type="color" id="mat-emissive" value="#000000" />
+                    <code id="mat-emissive-hex">#000000</code>
+                  </div>
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span data-i18n="emissiveIntensity">Intensity</span><output id="mat-emissive-int-val">0.00</output></div>
+                  <input type="range" id="mat-emissive-int" min="0" max="5" step="0.05" />
+                </div>
+                <div class="checks-row">
+                  <label class="inline-check">
+                    <input type="checkbox" id="mat-flat" />
+                    <span data-i18n="flatShading">Flat Shading</span>
+                  </label>
+                  <label class="inline-check">
+                    <input type="checkbox" id="mat-double" />
+                    <span data-i18n="doubleSided">Double-Sided</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="section-head">
+                  <span data-i18n="proceduralTextures">Procedural Textures (512px)</span>
+                </div>
+                <div id="texture-grid" class="texture-grid" role="radiogroup" aria-label="Procedural Textures"></div>
+
+                <div class="tile-row">
+                  <label class="tile-field">
+                    <span data-i18n="tileX">Tile X</span>
+                    <input type="number" id="mat-repeat-x" min="0.1" max="20" step="0.25" value="1" class="num-input" />
+                  </label>
+                  <label class="tile-field">
+                    <span data-i18n="tileY">Tile Y</span>
+                    <input type="number" id="mat-repeat-y" min="0.1" max="20" step="0.25" value="1" class="num-input" />
+                  </label>
+                </div>
+
+                <div class="upload-tex-row">
+                  <input type="file" id="custom-texture-input" accept="image/*" hidden />
+                  <button type="button" id="btn-upload-texture" class="sm-btn sm-btn-full">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span data-i18n="uploadCustomTexture">Upload Custom Texture</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: LIGHTING & WORLD -->
+          <div id="tab-lighting" class="tab-pane" role="tabpanel" hidden>
+            <div class="prop-section">
+              <div class="section-head"><span data-i18n="lightingPresets">Lighting Presets</span></div>
+              <div id="lighting-presets-grid" class="preset-grid">
+                <button type="button" class="preset-chip active" data-preset="studio">Studio 3-Point</button>
+                <button type="button" class="preset-chip" data-preset="daylight">Daylight</button>
+                <button type="button" class="preset-chip" data-preset="sunset">Sunset</button>
+                <button type="button" class="preset-chip" data-preset="night">Night</button>
+                <button type="button" class="preset-chip" data-preset="cyberpunk">Cyberpunk Neon</button>
+                <button type="button" class="preset-chip" data-preset="dramatic">Dramatic Rim</button>
+                <button type="button" class="preset-chip" data-preset="clay">Clay</button>
+              </div>
+            </div>
+
+            <div class="prop-section">
+              <div class="section-head"><span data-i18n="worldEnvironment">World &amp; Exposure</span></div>
+              <div class="slider-row">
+                <div class="slider-head"><span data-i18n="exposure">Exposure</span><output id="light-exposure-val">1.15</output></div>
+                <input type="range" id="light-exposure" min="0.3" max="2.5" step="0.02" value="1.15" />
+              </div>
+              <div class="color-row">
+                <span data-i18n="bgColor">Background</span>
+                <div class="color-input-wrap">
+                  <input type="color" id="light-bg-color" value="#141821" />
+                  <code id="light-bg-hex">#141821</code>
+                </div>
+              </div>
+              <div class="checks-row">
+                <label class="inline-check">
+                  <input type="checkbox" id="light-floor-toggle" checked />
+                  <span data-i18n="studioFloor">Studio Floor &amp; Shadows</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="prop-section">
+              <div class="section-head"><span data-i18n="threePointRig">3-Point Light Rig</span></div>
+              <div class="slider-row">
+                <div class="slider-head"><span data-i18n="ambientIntensity">Ambient / Sky</span><output id="light-ambient-val">0.80</output></div>
+                <input type="range" id="light-ambient" min="0" max="3" step="0.05" value="0.8" />
+              </div>
+
+              <div class="color-row">
+                <span data-i18n="keyLight">Key Light</span>
+                <div class="color-input-wrap">
+                  <input type="color" id="light-key-color" value="#fff7eb" />
+                  <code id="light-key-hex">#fff7eb</code>
+                </div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span data-i18n="keyIntensity">Key Intensity</span><output id="light-key-int-val">1.85</output></div>
+                <input type="range" id="light-key-int" min="0" max="5" step="0.05" value="1.85" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span data-i18n="keyAngle">Key Angle</span><output id="light-key-angle-val">42°</output></div>
+                <input type="range" id="light-key-angle" min="0" max="360" step="1" value="42" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-head"><span data-i18n="fillIntensity">Fill Intensity</span><output id="light-fill-int-val">0.70</output></div>
+                <input type="range" id="light-fill-int" min="0" max="3" step="0.05" value="0.7" />
+              </div>
+
+              <div class="color-row">
+                <span data-i18n="rimLight">Rim Light</span>
+                <div class="color-input-wrap">
+                  <input type="color" id="light-rim-color" value="#8ab4ff" />
+                  <code id="light-rim-hex">#8ab4ff</code>
+                </div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span data-i18n="rimIntensity">Rim Intensity</span><output id="light-rim-int-val">1.20</output></div>
+                <input type="range" id="light-rim-int" min="0" max="5" step="0.05" value="1.2" />
+              </div>
+            </div>
+
+            <div class="prop-section">
+              <div class="section-head">
+                <span data-i18n="atmosphereFog">Atmosphere Fog</span>
+                <label class="inline-check">
+                  <input type="checkbox" id="light-fog-toggle" />
+                  <span data-i18n="enabled">On</span>
+                </label>
+              </div>
+              <div class="color-row">
+                <span data-i18n="fogColor">Fog Color</span>
+                <div class="color-input-wrap">
+                  <input type="color" id="light-fog-color" value="#141821" />
+                  <code id="light-fog-hex">#141821</code>
+                </div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span data-i18n="fogDensity">Density</span><output id="light-fog-density-val">0.025</output></div>
+                <input type="range" id="light-fog-density" min="0" max="0.12" step="0.002" value="0.025" />
+              </div>
+            </div>
+          </div>
+          <!-- TAB 3: RIG & ANIMATION -->
+          <div id="tab-rig" class="tab-pane" role="tabpanel" hidden>
+            <div class="prop-section">
+              <div class="section-head">
+                <span>Skeleton Rig</span>
+                <span id="rig-status-badge" class="type-badge">Not Rigged</span>
+              </div>
+              <div class="preset-grid rig-preset-grid">
+                <button type="button" id="btn-rig-auto" class="preset-chip">Auto-Rig</button>
+                <button type="button" id="btn-rig-quadruped" class="preset-chip">Quadruped</button>
+                <button type="button" id="btn-rig-biped" class="preset-chip">Biped</button>
+                <button type="button" id="btn-rig-clear" class="preset-chip">Clear Rig</button>
+              </div>
+              <div class="checks-row" style="margin-top:8px;">
+                <label class="inline-check">
+                  <input type="checkbox" id="rig-show-skeleton" />
+                  <span>Show Skeleton Overlay</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="rig-controls" hidden>
+              <div class="prop-section">
+                <div class="section-head">
+                  <span>Animation Preview</span>
+                  <button type="button" id="btn-rig-play" class="sm-btn">Play</button>
+                </div>
+                <div id="rig-anim-grid" class="preset-grid">
+                  <button type="button" class="preset-chip active" data-rig-anim="none">Rest Pose</button>
+                  <button type="button" class="preset-chip" data-rig-anim="idle">Idle</button>
+                  <button type="button" class="preset-chip" data-rig-anim="walk">Walk</button>
+                  <button type="button" class="preset-chip" data-rig-anim="happy">Happy</button>
+                </div>
+                <div class="slider-row" style="margin-top:8px;">
+                  <div class="slider-head"><span>Speed</span><output id="rig-speed-val">1.00x</output></div>
+                  <input type="range" id="rig-speed" min="0.25" max="2.0" step="0.05" value="1.0" />
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="section-head">
+                  <span>Bones</span>
+                  <button type="button" id="btn-rig-reset-pose" class="sm-btn">Reset Pose</button>
+                </div>
+                <div id="rig-bone-list" class="rig-bone-list"></div>
+              </div>
+
+              <div id="rig-bone-pose-box" class="prop-section" hidden>
+                <div class="section-head"><span id="rig-sel-bone-label">Bone Pose</span></div>
+                <div class="slider-row">
+                  <div class="slider-head"><span>Rotate X</span><output id="rig-rot-x-val">0°</output></div>
+                  <input type="range" id="rig-rot-x" min="-90" max="90" step="1" value="0" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span>Rotate Y</span><output id="rig-rot-y-val">0°</output></div>
+                  <input type="range" id="rig-rot-y" min="-90" max="90" step="1" value="0" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span>Rotate Z</span><output id="rig-rot-z-val">0°</output></div>
+                  <input type="range" id="rig-rot-z" min="-90" max="90" step="1" value="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div id="export-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="export-modal-title">Export 3D Model</h2>
+          <p class="modal-subtitle">Zero-dependency native exports (.GLB, .GLTF, .OBJ, .STL, .PY) work instantly with no external tools.</p>
+        </div>
+        <button type="button" id="btn-close-export" class="mini-icon-btn" aria-label="Close">✕</button>
+      </div>
+
+      <div id="export-bridge-notice" class="bridge-notice" hidden>
+        <p id="export-bridge-notice-text"></p>
+        <div class="bridge-notice-actions">
+          <button type="button" class="sm-btn sm-btn-primary" data-export-format="glb">Save .GLB Instead</button>
+          <button type="button" class="sm-btn" data-export-format="blender_py">Save .PY Blender Script</button>
+        </div>
+      </div>
+
+      <div class="export-grid">
+        <button type="button" class="export-card export-card-featured" data-export-format="glb">
+          <div class="ec-top">
+            <strong class="ec-ext">.GLB</strong>
+            <span class="ec-badge ec-badge-rec">Recommended · Native</span>
+          </div>
+          <p class="ec-desc">Binary glTF 2.0 with PBR materials, embedded PNG textures, skin bones &amp; animations. Native import in Roblox Studio &amp; Blender.</p>
+        </button>
+
+        <button type="button" class="export-card" data-export-format="gltf">
+          <div class="ec-top">
+            <strong class="ec-ext">.GLTF</strong>
+            <span class="ec-badge">Native Export</span>
+          </div>
+          <p class="ec-desc">Self-contained JSON glTF 2.0 with embedded buffers and textures.</p>
+        </button>
+
+        <button type="button" class="export-card" data-export-format="obj">
+          <div class="ec-top">
+            <strong class="ec-ext">.OBJ + .MTL</strong>
+            <span class="ec-badge">Native Export</span>
+          </div>
+          <p class="ec-desc">Universal Wavefront geometry + companion material file (saves both).</p>
+        </button>
+
+        <button type="button" class="export-card" data-export-format="stl">
+          <div class="ec-top">
+            <strong class="ec-ext">.STL</strong>
+            <span class="ec-badge">3D Print / CAD</span>
+          </div>
+          <p class="ec-desc">Spec-compliant binary STL mesh ready for slicers and CAD tools.</p>
+        </button>
+
+        <button type="button" class="export-card" data-export-format="blender_py">
+          <div class="ec-top">
+            <strong class="ec-ext">.PY</strong>
+            <span class="ec-badge">Native Export</span>
+          </div>
+          <p class="ec-desc">Blender 4/5 Python rebuild script (meshes, Principled BSDF materials, lights &amp; camera).</p>
+        </button>
+
+        <button type="button" class="export-card export-card-bridge" data-export-format="blend">
+          <div class="ec-top">
+            <strong class="ec-ext">.BLEND</strong>
+            <span class="ec-badge ec-badge-bridge">Requires Blender CLI</span>
+          </div>
+          <p class="ec-desc">Native Blender project file. Requires an external Blender CLI binary; use .GLB or .PY for zero-dependency export.</p>
+        </button>
+
+        <button type="button" class="export-card export-card-bridge" data-export-format="fbx">
+          <div class="ec-top">
+            <strong class="ec-ext">.FBX</strong>
+            <span class="ec-badge ec-badge-bridge">Requires Blender CLI</span>
+          </div>
+          <p class="ec-desc">Autodesk FBX with embedded textures. Requires an external Blender CLI binary; use .GLB for direct Roblox Studio &amp; Blender import.</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- External scripts only (Strict MV3 CSP compliant) -->
+  <script src="vendor/three.min.js"></script>
+  <script src="studio3d-geo.js"></script>
+  <script src="studio3d-parametric.js"></script>
+  <script src="studio3d-rig.js"></script>
+  <script src="studio3d-export.js"></script>
+  <script src="studio3d.js"></script>
+</body>
+</html>

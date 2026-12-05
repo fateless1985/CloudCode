@@ -1,0 +1,490 @@
+/* ============================================================================
+   CloudCode Pro Enhancements — Startup Splash, Sliding Glass Rail,
+   4 New Color Themes, Vault Link Graph, Focus Modes, Live Activities & Music
+   ============================================================================ */
+
+/* 1. Fire Startup Splash Animation */
+.cc-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background:
+    radial-gradient(620px 440px at 50% 42%, rgba(56, 152, 255, 0.28), transparent 68%),
+    radial-gradient(520px 380px at 32% 64%, rgba(168, 85, 247, 0.16), transparent 65%),
+    linear-gradient(155deg, #070b12 0%, #0e1626 55%, #090e18 100%);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.32, 0.72, 0, 1);
+  pointer-events: auto;
+}
+
+.cc-splash.splash-out {
+  opacity: 0;
+  transform: scale(1.045);
+  pointer-events: none;
+}
+
+.cc-splash-orb {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #2f7ef7;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(147, 197, 253, 0.25),
+    0 20px 56px rgba(10, 132, 255, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  animation: ccSplashPop 620ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.cc-splash-orb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cc-splash-orb::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: ccSplashSheen 950ms 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cc-splash-title {
+  font-size: 24px;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  color: #f8fafc;
+  animation: ccSplashText 540ms 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cc-splash-sub {
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(186, 210, 245, 0.75);
+  margin-top: -12px;
+  animation: ccSplashText 540ms 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cc-splash-bar {
+  width: 150px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  animation: ccSplashText 460ms 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cc-splash-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #38bdf8, #0a84ff, #a855f7);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+  animation: ccSplashFill 900ms 140ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ccSplashPop {
+  from { opacity: 0; transform: scale(0.72) translateY(14px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes ccSplashSheen {
+  to { transform: translateX(130%); }
+}
+@keyframes ccSplashText {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ccSplashFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* 2. Sliding Liquid Glass Sidebar Tab Indicator */
+.tahoe-segmented.siderail-nav {
+  position: relative;
+}
+
+.nav-pill-slider {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--seg-thumb-bg);
+  border: 1px solid var(--seg-thumb-border);
+  box-shadow: var(--seg-thumb-shadow);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 360ms cubic-bezier(0.32, 0.72, 0, 1),
+    height 260ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 180ms ease;
+  will-change: transform;
+}
+
+.siderail-nav.has-slider .nav-pill {
+  position: relative;
+  z-index: 1;
+}
+
+.siderail-nav.has-slider .nav-pill.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 3. Four Brand-New Full Color Themes */
+
+/* Theme 7: Sakura Bloom */
+[data-theme="sakura"] {
+  --bg-canvas: linear-gradient(155deg, #2a1024 0%, #3d1634 45%, #1d0e22 100%);
+  --bg-solid-fallback: #260f20;
+  --orb-1: radial-gradient(circle at 30% 25%, rgba(244, 114, 182, 0.45), rgba(244, 114, 182, 0.10) 55%, transparent 74%);
+  --orb-2: radial-gradient(circle at 68% 34%, rgba(251, 207, 232, 0.24), transparent 72%);
+  --orb-3: radial-gradient(circle at 46% 68%, rgba(192, 132, 252, 0.30), transparent 72%);
+  --orb-4: radial-gradient(circle at 74% 72%, rgba(251, 113, 133, 0.22), transparent 72%);
+  --glass-bg: linear-gradient(155deg, rgba(255, 224, 240, 0.15) 0%, rgba(255, 224, 240, 0.05) 50%, rgba(244, 114, 182, 0.10) 100%);
+  --glass-topbar-bg: linear-gradient(160deg, rgba(255, 224, 240, 0.17) 0%, rgba(244, 114, 182, 0.08) 100%);
+  --glass-bg-elevated: linear-gradient(160deg, rgba(44, 18, 38, 0.93) 0%, rgba(24, 11, 24, 0.96) 100%);
+  --glass-blur: 18px;
+  --glass-border: rgba(251, 207, 232, 0.24);
+  --glass-border-strong: rgba(244, 114, 182, 0.46);
+  --accent-azure: #ec4899;
+  --accent-sky: #f472b6;
+  --accent-ice: #fbcfe8;
+  --accent-soft: rgba(236, 72, 153, 0.20);
+  --accent-border: rgba(244, 114, 182, 0.46);
+  --accent-btn-bg: linear-gradient(180deg, #f472b6 0%, #db2777 100%);
+  --accent-btn-hover: linear-gradient(180deg, #f9a8d4 0%, #ec4899 100%);
+  --accent-btn-shadow: 0 6px 20px rgba(236, 72, 153, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Theme 8: Cyber Neon */
+[data-theme="cyber-neon"] {
+  --bg-canvas: linear-gradient(155deg, #070514 0%, #12092b 48%, #071320 100%);
+  --bg-solid-fallback: #09061a;
+  --orb-1: radial-gradient(circle at 26% 24%, rgba(6, 182, 212, 0.42), transparent 72%);
+  --orb-2: radial-gradient(circle at 72% 32%, rgba(217, 70, 239, 0.34), transparent 72%);
+  --orb-3: radial-gradient(circle at 48% 72%, rgba(99, 102, 241, 0.32), transparent 72%);
+  --orb-4: radial-gradient(circle at 18% 76%, rgba(34, 211, 238, 0.22), transparent 70%);
+  --glass-bg: linear-gradient(155deg, rgba(165, 243, 252, 0.11) 0%, rgba(217, 70, 239, 0.04) 50%, rgba(56, 189, 248, 0.09) 100%);
+  --glass-topbar-bg: linear-gradient(160deg, rgba(165, 243, 252, 0.13) 0%, rgba(217, 70, 239, 0.07) 100%);
+  --glass-bg-elevated: linear-gradient(160deg, rgba(18, 12, 40, 0.94) 0%, rgba(8, 8, 22, 0.97) 100%);
+  --glass-blur: 18px;
+  --glass-border: rgba(103, 232, 249, 0.24);
+  --glass-border-strong: rgba(232, 121, 249, 0.48);
+  --accent-azure: #06b6d4;
+  --accent-sky: #e879f9;
+  --accent-ice: #a5f3fc;
+  --accent-soft: rgba(6, 182, 212, 0.20);
+  --accent-border: rgba(34, 211, 238, 0.48);
+  --accent-btn-bg: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%);
+  --accent-btn-hover: linear-gradient(180deg, #67e8f9 0%, #0ea5e9 100%);
+  --accent-btn-shadow: 0 6px 22px rgba(6, 182, 212, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Theme 9: Emerald Forest */
+[data-theme="emerald-forest"] {
+  --bg-canvas: linear-gradient(155deg, #061c14 0%, #0c2e21 48%, #071915 100%);
+  --bg-solid-fallback: #071c14;
+  --orb-1: radial-gradient(circle at 28% 26%, rgba(16, 185, 129, 0.42), transparent 72%);
+  --orb-2: radial-gradient(circle at 68% 36%, rgba(52, 211, 153, 0.26), transparent 72%);
+  --orb-3: radial-gradient(circle at 46% 70%, rgba(20, 184, 166, 0.28), transparent 72%);
+  --orb-4: radial-gradient(circle at 76% 74%, rgba(250, 204, 21, 0.14), transparent 70%);
+  --glass-bg: linear-gradient(155deg, rgba(209, 250, 229, 0.13) 0%, rgba(16, 185, 129, 0.04) 50%, rgba(167, 243, 208, 0.08) 100%);
+  --glass-topbar-bg: linear-gradient(160deg, rgba(209, 250, 229, 0.15) 0%, rgba(16, 185, 129, 0.06) 100%);
+  --glass-bg-elevated: linear-gradient(160deg, rgba(12, 34, 26, 0.94) 0%, rgba(7, 20, 16, 0.97) 100%);
+  --glass-blur: 18px;
+  --glass-border: rgba(167, 243, 208, 0.22);
+  --glass-border-strong: rgba(52, 211, 153, 0.45);
+  --accent-azure: #10b981;
+  --accent-sky: #34d399;
+  --accent-ice: #a7f3d0;
+  --accent-soft: rgba(16, 185, 129, 0.20);
+  --accent-border: rgba(52, 211, 153, 0.44);
+  --accent-btn-bg: linear-gradient(180deg, #34d399 0%, #059669 100%);
+  --accent-btn-hover: linear-gradient(180deg, #6ee7b7 0%, #10b981 100%);
+  --accent-btn-shadow: 0 6px 20px rgba(16, 185, 129, 0.40), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Theme 10: Sunset Amber */
+[data-theme="sunset-amber"] {
+  --bg-canvas: linear-gradient(155deg, #241008 0%, #3b180e 45%, #1e0d14 100%);
+  --bg-solid-fallback: #220f08;
+  --orb-1: radial-gradient(circle at 28% 24%, rgba(249, 115, 22, 0.44), transparent 72%);
+  --orb-2: radial-gradient(circle at 70% 34%, rgba(251, 191, 36, 0.28), transparent 72%);
+  --orb-3: radial-gradient(circle at 46% 70%, rgba(244, 63, 94, 0.26), transparent 72%);
+  --orb-4: radial-gradient(circle at 18% 72%, rgba(251, 146, 60, 0.22), transparent 70%);
+  --glass-bg: linear-gradient(155deg, rgba(255, 237, 213, 0.14) 0%, rgba(249, 115, 22, 0.05) 50%, rgba(254, 215, 170, 0.09) 100%);
+  --glass-topbar-bg: linear-gradient(160deg, rgba(255, 237, 213, 0.16) 0%, rgba(249, 115, 22, 0.07) 100%);
+  --glass-bg-elevated: linear-gradient(160deg, rgba(44, 20, 12, 0.94) 0%, rgba(24, 11, 10, 0.97) 100%);
+  --glass-blur: 18px;
+  --glass-border: rgba(254, 215, 170, 0.24);
+  --glass-border-strong: rgba(251, 146, 60, 0.48);
+  --accent-azure: #f97316;
+  --accent-sky: #fbbf24;
+  --accent-ice: #fed7aa;
+  --accent-soft: rgba(249, 115, 22, 0.20);
+  --accent-border: rgba(251, 146, 60, 0.46);
+  --accent-btn-bg: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+  --accent-btn-hover: linear-gradient(180deg, #fdba74 0%, #f97316 100%);
+  --accent-btn-shadow: 0 6px 20px rgba(249, 115, 22, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.swatch-sakura, .theme-dot-swatch[data-swatch="sakura"] { background: linear-gradient(135deg, #f472b6, #831843); }
+.swatch-cyber-neon, .theme-dot-swatch[data-swatch="cyber-neon"] { background: linear-gradient(135deg, #22d3ee, #d946ef); }
+.swatch-emerald-forest, .theme-dot-swatch[data-swatch="emerald-forest"] { background: linear-gradient(135deg, #34d399, #064e3b); }
+.swatch-sunset-amber, .theme-dot-swatch[data-swatch="sunset-amber"] { background: linear-gradient(135deg, #fb923c, #9a3412); }
+
+/* Settings theme card previews for the 4 new themes */
+.preview-sakura { background: linear-gradient(145deg, #2a1024 0%, #4c173d 55%, #1d0e22 100%); }
+.preview-sakura .tp-orb-a { background: radial-gradient(circle, rgba(244, 114, 182, 0.72), transparent 70%); }
+.preview-sakura .tp-orb-b { background: radial-gradient(circle, rgba(192, 132, 252, 0.55), transparent 70%); }
+.preview-cyber-neon { background: linear-gradient(145deg, #070514 0%, #150b33 55%, #071320 100%); }
+.preview-cyber-neon .tp-orb-a { background: radial-gradient(circle, rgba(6, 182, 212, 0.75), transparent 70%); }
+.preview-cyber-neon .tp-orb-b { background: radial-gradient(circle, rgba(217, 70, 239, 0.65), transparent 70%); }
+.preview-emerald-forest { background: linear-gradient(145deg, #061c14 0%, #0e3828 55%, #071915 100%); }
+.preview-emerald-forest .tp-orb-a { background: radial-gradient(circle, rgba(16, 185, 129, 0.72), transparent 70%); }
+.preview-emerald-forest .tp-orb-b { background: radial-gradient(circle, rgba(52, 211, 153, 0.50), transparent 70%); }
+.preview-sunset-amber { background: linear-gradient(145deg, #241008 0%, #4a1c0e 55%, #1e0d14 100%); }
+.preview-sunset-amber .tp-orb-a { background: radial-gradient(circle, rgba(249, 115, 22, 0.75), transparent 70%); }
+.preview-sunset-amber .tp-orb-b { background: radial-gradient(circle, rgba(251, 191, 36, 0.55), transparent 70%); }
+
+/* Fix scroll border line inside sidebar theme popover: scroll inner list, not outer glass box */
+.siderail-controls .theme-popover {
+  overflow: hidden !important;
+}
+.siderail-controls .theme-pop-list {
+  max-height: 240px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 2px;
+}
+
+/* 4. Custom Wallpaper Upload Card */
+.wallpaper-upload-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 82px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--glass-border-strong);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: all 0.22s var(--ease-spring);
+}
+.wallpaper-upload-card:hover {
+  border-color: var(--accent-sky);
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+/* 5. Xmas Music Floating Pill */
+.xmas-music-pill {
+  position: fixed;
+  right: 18px;
+  bottom: 42px;
+  z-index: 62;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 216, 218, 0.34);
+  background: linear-gradient(160deg, rgba(48, 16, 18, 0.88), rgba(24, 10, 12, 0.92));
+  backdrop-filter: blur(18px) saturate(180%);
+  color: #fdf6f3;
+  font-size: 11.5px;
+  font-weight: 620;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 8px 24px rgba(0, 0, 0, 0.42);
+  transition: transform 0.22s var(--ease-spring), border-color 0.2s ease;
+}
+[data-theme="xmas"] .xmas-music-pill {
+  display: inline-flex;
+}
+.xmas-music-pill:hover {
+  transform: scale(1.04);
+  border-color: rgba(242, 193, 78, 0.65);
+}
+
+/* 6. Vault Interactive Liquid Glass Link Graph */
+.vault-graph-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+}
+.vault-graph-panel {
+  margin-top: 12px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border-strong);
+  background: linear-gradient(160deg, rgba(12, 18, 32, 0.72), rgba(7, 11, 22, 0.84));
+  box-shadow: var(--glass-rim), var(--shadow-glass);
+  position: relative;
+}
+.vault-graph-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--glass-border);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.vault-graph-canvas {
+  display: block;
+  width: 100%;
+  height: 340px;
+  cursor: grab;
+}
+.vault-graph-canvas:active { cursor: grabbing; }
+.vault-graph-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  pointer-events: none;
+  background: rgba(8, 12, 22, 0.55);
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* 7. Live Activities Progress Ring & Focus Modes */
+.island-ring {
+  width: 15px;
+  height: 15px;
+  display: none;
+  flex-shrink: 0;
+}
+.dynamic-island[data-island="active"] .island-ring,
+.dynamic-island[data-island="busy"] .island-ring {
+  display: inline-block;
+}
+.island-focus-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+.focus-chip {
+  flex: 1;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s var(--ease-spring);
+}
+.focus-chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+html[data-focus="presenting"] .toast-container { opacity: 0 !important; pointer-events: none !important; }
+html[data-focus="presenting"] .siderail-wrap { opacity: 0.22; transition: opacity 0.25s ease; }
+html[data-focus="presenting"] .siderail-wrap:hover { opacity: 1; }
+html[data-focus="chill"] .toast-container { opacity: 0.45; }
+
+/* 8. Overview Cloud Studio <-> Cloud Agent Switcher */
+.overview-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 18px;
+}
+.overview-mode-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.overview-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--seg-channel-bg);
+  border: 1px solid var(--seg-channel-border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.overview-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 620;
+  cursor: pointer;
+  transition: all 0.24s var(--ease-spring);
+}
+.overview-mode-btn:hover {
+  color: var(--text-primary);
+  background: var(--nav-hover-bg);
+}
+.overview-mode-btn.active {
+  background: var(--accent-btn-bg);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: var(--accent-btn-shadow);
+}
+.overview-mode-btn:active {
+  transform: scale(0.97);
+}
+
+/* 9. Deep Smoothness: Content-Visibility & GPU Containment for Long Lists */
+.chat-msg {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+.log-row,
+.log-entry {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 28px;
+}
+.glass-panel {
+  contain: layout style;
+}

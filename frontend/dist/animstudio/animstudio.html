@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloudCode Animation Studio</title>
+  <link rel="stylesheet" href="animstudio.css" />
+</head>
+<body>
+  <div id="anim-app">
+    <!-- TOP TOOLBAR -->
+    <header class="anim-toolbar" role="banner">
+      <div class="tb-group">
+        <span class="tb-brand">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"></circle><path d="M12 7.5v5.5"></path><path d="M7.5 10.5L12 12l4.5-1.5"></path><path d="M9 20l3-7 3 7"></path></svg>
+          <span>Animation Studio</span>
+        </span>
+
+        <div class="seg-group" id="mode-switch" role="radiogroup" aria-label="Studio Mode">
+          <button type="button" class="seg-btn active" data-mode="pose" title="Pose and keyframe bones">Pose Mode</button>
+          <button type="button" class="seg-btn" data-mode="rig" title="Add, move, reparent, and bind bones directly">Rig Mode</button>
+        </div>
+
+        <div class="tb-undo-group">
+          <button type="button" id="btn-undo" class="tb-btn tb-icon-btn" title="Undo (Ctrl+Z)" disabled>&#8630; Undo</button>
+          <button type="button" id="btn-redo" class="tb-btn tb-icon-btn" title="Redo (Ctrl+Y)" disabled>Redo &#8631;</button>
+        </div>
+      </div>
+
+      <div class="tb-group">
+        <select id="rig-template-select" class="tb-select" title="Load built-in stylized rig template">
+          <option value="R15">R15 Hero Rig</option>
+          <option value="R6">R6 Bloxxer Rig</option>
+          <option value="Quadruped">Frost Wolf (Quadruped)</option>
+          <option value="Dragon">Crimson Dragon</option>
+        </select>
+        <button type="button" id="btn-load-template" class="tb-btn" title="Reset scene with selected template">Load Rig</button>
+        <button type="button" id="btn-import-3d" class="tb-btn" title="Import active model from 3D Studio">Import 3D Studio</button>
+        <button type="button" id="btn-import-model" class="tb-btn" title="Import .OBJ or textured .GLB 3D model from your computer">Import .OBJ/.GLB</button>
+        <input type="file" id="model-file-input" accept=".obj,.glb" style="display:none" />
+
+        <div class="tb-divider"></div>
+
+        <select id="autorig-kind" class="tb-select tb-select-sm" title="Auto-Rig target skeleton">
+          <option value="auto">Auto-Detect</option>
+          <option value="R15">R15 Humanoid</option>
+          <option value="R6">R6 Humanoid</option>
+          <option value="Quadruped">Quadruped</option>
+          <option value="Dragon">Winged Dragon</option>
+        </select>
+        <button type="button" id="btn-autorig" class="tb-btn tb-btn-accent" title="Automatically generate skeleton & bind all parts">Auto-Rig</button>
+      </div>
+
+      <div class="tb-group">
+        <div class="seg-group" id="gizmo-switch" role="radiogroup" aria-label="Transform Gizmo">
+          <button type="button" class="seg-btn active" data-gizmo="rotate" title="Rotate Bone — press R (R+R for Trackball)">Rotate (R)</button>
+          <button type="button" class="seg-btn" data-gizmo="move" title="Move Offset / IK — press G">Move (G)</button>
+        </div>
+        <button type="button" id="btn-space-toggle" class="tb-btn" title="Switch Gizmo &amp; Axis Space between Local and World (Y)">Local</button>
+        <button type="button" id="btn-toggle-ik" class="tb-btn active" title="Cascadeur 1-click IK Point Drag handles on limbs">IK</button>
+        <button type="button" id="btn-pin-feet" class="tb-btn" title="Pin/Fix feet to the floor while moving hips/torso (P pins active limb)">Pin Feet</button>
+        <button type="button" id="btn-toggle-trails" class="tb-btn active" title="Toggle 3D Motion Path / Arc Trail for active bone (Past=Red, Future=Green)">Trails</button>
+        <button type="button" id="btn-toggle-com" class="tb-btn" title="Toggle Cascadeur Center-of-Mass (CoM) crosshair &amp; floor plumb line">CoM</button>
+        <button type="button" id="btn-toggle-onion" class="tb-btn" title="Toggle Ghost / Onion Skin preview of previous &amp; next keyframes">Ghost</button>
+        <button type="button" id="btn-toggle-xray" class="tb-btn active" title="Toggle Octahedral X-Ray skeleton bones">Bones</button>
+        <button type="button" id="btn-reset-pose" class="tb-btn" title="Reset all bones to bind pose (Shift+Alt+R)">Reset</button>
+        <button type="button" id="btn-open-export" class="tb-btn tb-btn-primary" title="Export animation &amp; rig to Roblox Studio">Export to Roblox</button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-PANE WORKSPACE -->
+    <div class="anim-workspace">
+      <!-- LEFT: BONE HIERARCHY OUTLINER -->
+      <aside class="anim-sidebar anim-left">
+        <div class="pane-head">
+          <span class="pane-title">Rig Hierarchy</span>
+          <span class="pane-badge" id="bone-count-badge">0 bones</span>
+        </div>
+        <div id="bone-tree" class="bone-tree" role="tree" aria-label="Skeleton hierarchy"></div>
+        <div class="pane-foot">
+          <button type="button" id="btn-add-bone" class="mini-btn" title="Add child bone under selected bone">+ Bone</button>
+          <button type="button" id="btn-del-bone" class="mini-btn mini-btn-danger" title="Delete selected bone">Delete</button>
+          <button type="button" id="btn-rebind-parts" class="mini-btn" title="Auto-bind all parts to nearest bones">Auto-Bind</button>
+        </div>
+      </aside>
+
+      <!-- CENTER: 3D VIEWPORT -->
+      <section class="anim-viewport-wrap" id="viewport-wrap">
+        <canvas id="anim-canvas"></canvas>
+
+        <div class="vp-top-left">
+          <span class="vp-pill" id="vp-mode-pill">Pose Mode · R15</span>
+          <span class="vp-pill vp-pill-muted" id="vp-sel-pill">No bone selected</span>
+        </div>
+
+        <div class="vp-top-right">
+          <button type="button" class="vp-cam-btn" data-cam="persp">3D</button>
+          <button type="button" class="vp-cam-btn" data-cam="front">Front</button>
+          <button type="button" class="vp-cam-btn" data-cam="side">Side</button>
+          <button type="button" class="vp-cam-btn" data-cam="top">Top</button>
+          <button type="button" class="vp-cam-btn" data-cam="frame">Frame</button>
+        </div>
+
+        <div id="vp-modal-hud" class="vp-modal-hud hidden">
+          <span class="vp-modal-badge" id="vp-modal-mode">ROTATE</span>
+          <span class="vp-modal-axis" id="vp-modal-axis">View</span>
+          <span class="vp-modal-val" id="vp-modal-val">0.0°</span>
+          <span class="vp-modal-help">LMB/Enter Confirm · RMB/Esc Cancel · R Trackball · X/Y/Z Global (2x Local) · Type number</span>
+        </div>
+
+        <div id="vp-hover-tip" class="vp-hover-tip hidden"></div>
+
+        <div class="vp-bottom-hint">
+          Drag <strong>IK Spheres</strong> to pose · <strong>R</strong> Rotate (<strong>R+R</strong> Trackball) · <strong>G</strong> Move · <strong>Y</strong> Local/World · <strong>P</strong> Pin · <strong>Ctrl+Z/Y</strong> Undo · <strong>Space</strong> Play · Drop <strong>.OBJ/.GLB</strong>
+        </div>
+
+        <div id="drop-overlay" class="drop-overlay hidden">
+          <div class="drop-overlay-box">
+            <strong>Drop .OBJ or Textured .GLB Model</strong>
+            <span>Decodes embedded PNG/JPG textures, Auto-Rigs skeleton &amp; smooth-skins vertices</span>
+          </div>
+        </div>
+
+        <div id="anim-toast-stack" class="anim-toast-stack" aria-live="polite"></div>
+      </section>
+
+      <!-- RIGHT: INSPECTOR (POSE / RIG / CLIP) -->
+      <aside class="anim-sidebar anim-right">
+        <div class="inspector-tabs" role="tablist">
+          <button type="button" class="insp-tab active" data-tab="pose" role="tab">Pose</button>
+          <button type="button" class="insp-tab" data-tab="rig" role="tab">Rig</button>
+          <button type="button" class="insp-tab" data-tab="clip" role="tab">Clip &amp; Presets</button>
+        </div>
+
+        <!-- TAB 1: POSE -->
+        <div class="insp-pane active" id="tab-pose">
+          <div class="field-group">
+            <div class="group-title">Selected Bone</div>
+            <div class="sel-bone-header">
+              <strong id="insp-bone-name">None</strong>
+              <span class="muted" id="insp-bone-parent">Root</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Tween Machine (Breakdown)</div>
+            <div class="tween-row">
+              <input type="range" id="tween-slider" min="-25" max="125" step="5" value="50" title="Blend current pose between Prev and Next keyframes (SLERP)" />
+              <span id="tween-val" class="tween-val">50%</span>
+            </div>
+            <div class="tween-presets">
+              <button type="button" class="mini-btn tween-btn" data-tween="-15" title="Anticipation overshoot">-15%</button>
+              <button type="button" class="mini-btn tween-btn" data-tween="25">25%</button>
+              <button type="button" class="mini-btn tween-btn" data-tween="50">50%</button>
+              <button type="button" class="mini-btn tween-btn" data-tween="75">75%</button>
+              <button type="button" class="mini-btn tween-btn" data-tween="115" title="Follow-through overshoot">115%</button>
+            </div>
+            <label class="mini-check" style="padding-top:6px;"><input type="checkbox" id="chk-tween-whole" checked /><span>Apply Breakdown to Whole Rig</span></label>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Rotation (Degrees)</div>
+            <div class="axis-row">
+              <span class="axis-tag axis-x">X</span>
+              <input type="range" id="pose-rx-slider" min="-180" max="180" step="1" value="0" />
+              <input type="number" id="pose-rx-num" class="num-input" step="1" value="0" />
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-y">Y</span>
+              <input type="range" id="pose-ry-slider" min="-180" max="180" step="1" value="0" />
+              <input type="number" id="pose-ry-num" class="num-input" step="1" value="0" />
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-z">Z</span>
+              <input type="range" id="pose-rz-slider" min="-180" max="180" step="1" value="0" />
+              <input type="number" id="pose-rz-num" class="num-input" step="1" value="0" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Position Offset (Studs)</div>
+            <div class="axis-row">
+              <span class="axis-tag axis-x">X</span>
+              <input type="range" id="pose-px-slider" min="-4" max="4" step="0.05" value="0" />
+              <input type="number" id="pose-px-num" class="num-input" step="0.05" value="0" />
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-y">Y</span>
+              <input type="range" id="pose-py-slider" min="-4" max="4" step="0.05" value="0" />
+              <input type="number" id="pose-py-num" class="num-input" step="0.05" value="0" />
+            </div>
+            <div class="axis-row">
+              <span class="axis-tag axis-z">Z</span>
+              <input type="range" id="pose-pz-slider" min="-4" max="4" step="0.05" value="0" />
+              <input type="number" id="pose-pz-num" class="num-input" step="0.05" value="0" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Roblox Easing (SLERP)</div>
+            <div class="two-col">
+              <label class="mini-field">
+                <span>Style</span>
+                <select id="pose-easing-style" class="tb-select">
+                  <option value="Cubic">Cubic</option>
+                  <option value="Sine">Sine</option>
+                  <option value="Quad">Quad</option>
+                  <option value="Quart">Quart</option>
+                  <option value="Quint">Quint</option>
+                  <option value="Back">Back</option>
+                  <option value="Circular">Circular</option>
+                  <option value="Exponential">Exponential</option>
+                  <option value="Linear">Linear</option>
+                  <option value="Constant">Constant (Step)</option>
+                  <option value="Elastic">Elastic</option>
+                  <option value="Bounce">Bounce</option>
+                </select>
+              </label>
+              <label class="mini-field">
+                <span>Direction</span>
+                <select id="pose-easing-dir" class="tb-select">
+                  <option value="InOut">InOut</option>
+                  <option value="Out">Out</option>
+                  <option value="In">In</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Cascadeur IK &amp; Limb Pinning</div>
+            <div class="ik-toggles-row">
+              <label class="mini-check" style="padding-top:0;"><input type="checkbox" id="chk-ik-handles" checked /><span>1-Click IK Drag</span></label>
+              <label class="mini-check" style="padding-top:0;"><input type="checkbox" id="chk-pin-feet" /><span>Pin Feet</span></label>
+            </div>
+            <div id="ik-chain-list" class="btn-grid-2" style="margin-top:6px;"></div>
+            <div class="btn-grid-2" style="margin-top:6px;">
+              <button type="button" id="btn-ik-bake" class="mini-btn mini-btn-accent" title="Write solved IK limb rotations to keyframes at current frame">Bake IK Keys</button>
+              <button type="button" id="btn-ik-reset" class="mini-btn" title="Reset IK targets to current limb positions">Sync Targets</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Pose Actions</div>
+            <div class="btn-grid-2">
+              <button type="button" id="btn-pose-key" class="mini-btn mini-btn-accent">Insert Key (I)</button>
+              <button type="button" id="btn-pose-delkey" class="mini-btn mini-btn-danger">Delete Key</button>
+              <button type="button" id="btn-pose-copy" class="mini-btn">Copy Pose</button>
+              <button type="button" id="btn-pose-paste" class="mini-btn">Paste Pose</button>
+              <button type="button" id="btn-pose-mirror" class="mini-btn">Mirror L/R</button>
+              <button type="button" id="btn-pose-zero" class="mini-btn">Zero Bone</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: DIRECT RIGGING -->
+        <div class="insp-pane" id="tab-rig">
+          <div class="field-group">
+            <div class="group-title">Edit Bone (Direct Rigging)</div>
+            <label class="mini-field">
+              <span>Bone Name</span>
+              <input type="text" id="rig-bone-name" class="text-input" placeholder="Bone name" />
+            </label>
+            <label class="mini-field" style="margin-top:6px;">
+              <span>Parent Bone</span>
+              <select id="rig-bone-parent" class="tb-select"></select>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Joint Pivot (Head X / Y / Z)</div>
+            <div class="vec3-row">
+              <input type="number" id="rig-hx" class="num-input" step="0.05" />
+              <input type="number" id="rig-hy" class="num-input" step="0.05" />
+              <input type="number" id="rig-hz" class="num-input" step="0.05" />
+            </div>
+            <div class="group-title" style="margin-top:8px;">Bone Tip (Tail X / Y / Z)</div>
+            <div class="vec3-row">
+              <input type="number" id="rig-tx" class="num-input" step="0.05" />
+              <input type="number" id="rig-ty" class="num-input" step="0.05" />
+              <input type="number" id="rig-tz" class="num-input" step="0.05" />
+            </div>
+            <button type="button" id="btn-apply-bone-edit" class="mini-btn mini-btn-accent" style="width:100%;margin-top:8px;">Apply Bone Changes</button>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Bound Mesh Parts (click to bind to selected bone)</div>
+            <div id="rig-parts-list" class="parts-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: CLIP & PRESETS -->
+        <div class="insp-pane" id="tab-clip">
+          <div class="field-group">
+            <div class="group-title">Animation Metadata</div>
+            <label class="mini-field">
+              <span>Animation Name</span>
+              <input type="text" id="clip-name" class="text-input" value="CloudCode_Anim" />
+            </label>
+            <label class="mini-field" style="margin-top:6px;">
+              <span>Rig Model Name</span>
+              <input type="text" id="clip-rigname" class="text-input" value="R15_Character" />
+            </label>
+            <div class="two-col" style="margin-top:6px;">
+              <label class="mini-field">
+                <span>Priority</span>
+                <select id="clip-priority" class="tb-select">
+                  <option value="Action" selected>Action</option>
+                  <option value="Movement">Movement</option>
+                  <option value="Idle">Idle</option>
+                  <option value="Core">Core</option>
+                  <option value="Action2">Action2</option>
+                  <option value="Action3">Action3</option>
+                  <option value="Action4">Action4</option>
+                </select>
+              </label>
+              <label class="mini-field">
+                <span>FPS</span>
+                <select id="clip-fps" class="tb-select">
+                  <option value="24">24 FPS</option>
+                  <option value="30" selected>30 FPS</option>
+                  <option value="60">60 FPS</option>
+                </select>
+              </label>
+            </div>
+            <div class="two-col" style="margin-top:6px;">
+              <label class="mini-field">
+                <span>Total Frames</span>
+                <input type="number" id="clip-frames" class="num-input" min="6" max="600" value="30" />
+              </label>
+              <label class="mini-check">
+                <input type="checkbox" id="clip-loop" checked />
+                <span>Loop Clip</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Starter Animation Presets (Editable Keyframes)</div>
+            <div class="btn-grid-2" id="preset-grid">
+              <button type="button" class="mini-btn" data-preset="idle">Idle</button>
+              <button type="button" class="mini-btn" data-preset="walk">Walk</button>
+              <button type="button" class="mini-btn" data-preset="run">Run</button>
+              <button type="button" class="mini-btn" data-preset="jump">Jump</button>
+              <button type="button" class="mini-btn" data-preset="attack">Attack Slash</button>
+              <button type="button" class="mini-btn" data-preset="wave">Wave</button>
+              <button type="button" class="mini-btn" data-preset="fly">Wing Flap / Fly</button>
+              <button type="button" id="btn-clear-keys" class="mini-btn mini-btn-danger">Clear All Keys</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="group-title">Project File</div>
+            <div class="btn-grid-2">
+              <button type="button" id="btn-save-project" class="mini-btn">Save .JSON</button>
+              <button type="button" id="btn-load-project" class="mini-btn">Load .JSON</button>
+            </div>
+            <input type="file" id="project-file-input" accept=".json" style="display:none" />
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM: BLENDER-STYLE DOPE SHEET & TIMELINE -->
+    <section class="anim-timeline" aria-label="Animation Timeline">
+      <div class="tl-bar">
+        <div class="tl-transport">
+          <div class="seg-group" id="tl-view-switch" role="radiogroup" aria-label="Timeline Mode">
+            <button type="button" class="seg-btn active" data-tl-view="dopesheet">Dope Sheet</button>
+            <button type="button" class="seg-btn" data-tl-view="curves">Graph Editor</button>
+          </div>
+          <button type="button" id="tl-start" class="tl-btn" title="Jump to Start">|&lt;</button>
+          <button type="button" id="tl-prev-kf" class="tl-btn" title="Previous Keyframe">&lt;KF</button>
+          <button type="button" id="tl-play" class="tl-btn tl-btn-play" title="Play / Pause (Space)">Play</button>
+          <button type="button" id="tl-next-kf" class="tl-btn" title="Next Keyframe">KF&gt;</button>
+          <button type="button" id="tl-end" class="tl-btn" title="Jump to End">&gt;|</button>
+          <button type="button" id="tl-autokey" class="tl-btn tl-btn-rec active" title="Auto-Key: automatically record keyframes when posing (like Roblox / Eclipse Animator)">Auto-Key</button>
+          <button type="button" id="tl-insert-kf" class="tl-btn tl-btn-accent" title="Insert Keyframe for selected bone (I)">+ Key (I)</button>
+          <button type="button" id="tl-key-all" class="tl-btn" title="Insert Keyframe for ALL bones at current frame">Key All</button>
+          <button type="button" id="tl-delete-kf" class="tl-btn" title="Delete Keyframe at current frame (Del)">- Key</button>
+        </div>
+        <div class="tl-readout">
+          <span id="tl-frame-readout">Frame 0 / 30 · 0.00s</span>
+          <span class="tl-sep">|</span>
+          <span id="tl-kf-count">0 keyframes</span>
+        </div>
+      </div>
+
+      <div class="tl-body" id="tl-dopesheet-wrap">
+        <div class="tl-ruler-row">
+          <div class="tl-label-col">Dope Sheet Tracks</div>
+          <div class="tl-ruler" id="tl-ruler">
+            <canvas id="tl-ruler-canvas"></canvas>
+            <div class="tl-playhead" id="tl-playhead"></div>
+          </div>
+        </div>
+        <div class="tl-tracks" id="tl-tracks"></div>
+      </div>
+
+      <div class="curve-editor-wrap hidden" id="tl-curves-wrap">
+        <div class="curve-toolbar">
+          <span class="curve-bone-label" id="curve-bone-label">Curve: None</span>
+          <div class="curve-axis-filters">
+            <button type="button" class="curve-axis-btn active axis-x-btn" data-curve-axis="0">Rot X</button>
+            <button type="button" class="curve-axis-btn active axis-y-btn" data-curve-axis="1">Rot Y</button>
+            <button type="button" class="curve-axis-btn active axis-z-btn" data-curve-axis="2">Rot Z</button>
+          </div>
+          <div class="curve-easing-pills">
+            <span class="muted">Easing:</span>
+            <button type="button" class="curve-ease-btn" data-ease="Linear">Linear</button>
+            <button type="button" class="curve-ease-btn" data-ease="Cubic">Cubic</button>
+            <button type="button" class="curve-ease-btn" data-ease="Constant">Constant</button>
+            <button type="button" class="curve-ease-btn" data-ease="Elastic">Elastic</button>
+            <button type="button" class="curve-ease-btn" data-ease="Bounce">Bounce</button>
+          </div>
+          <span class="muted" style="margin-left:auto;">Drag dots up/down (angle) or left/right (frame) · Double-click to add key</span>
+        </div>
+        <div class="curve-canvas-wrap" id="curve-canvas-wrap">
+          <canvas id="curve-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- EXPORT TO ROBLOX STUDIO MODAL -->
+  <div id="export-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="export-modal-title">Export to Roblox Studio</h2>
+        <button type="button" id="btn-close-export" class="tl-btn">Close</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Send your animation (and rigged Motor6D model) directly into your open Roblox Studio place via CloudCode MCP, or save a Roblox XML (<code>.rbxmx</code>) / Luau file.
+        </p>
+
+        <div class="export-section">
+          <div class="group-title">Direct Live Transfer (Open Roblox Studio)</div>
+          <div class="export-grid">
+            <button type="button" id="exp-live-anim" class="exp-card exp-card-primary">
+              <strong>Send KeyframeSequence Live</strong>
+              <span>Creates KeyframeSequence in ReplicatedStorage.CloudCodeAnimations (+ attaches to selected rig AnimSaves)</span>
+            </button>
+            <button type="button" id="exp-live-rig-anim" class="exp-card exp-card-primary">
+              <strong>Send Rigged Model + Animation Live</strong>
+              <span>Spawns full Motor6D rigged Model in Workspace with AnimSaves ready for Roblox Animation Editor</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="export-section">
+          <div class="group-title">Offline Roblox Files (Drag &amp; Drop into Studio)</div>
+          <div class="export-grid">
+            <button type="button" id="exp-rbxmx-anim" class="exp-card">
+              <strong>Save .RBXMX KeyframeSequence</strong>
+              <span>Drag into Roblox Studio Explorer and right-click &rarr; Save to Roblox to get an Animation ID</span>
+            </button>
+            <button type="button" id="exp-rbxmx-rig" class="exp-card">
+              <strong>Save .RBXMX Rigged Model + Anim</strong>
+              <span>Complete Roblox rig with Motor6D joints, Humanoid/AnimationController, and AnimSaves</span>
+            </button>
+            <button type="button" id="exp-copy-luau" class="exp-card">
+              <strong>Copy Roblox Studio Luau Script</strong>
+              <span>Paste into Roblox Studio Command Bar to create the rig &amp; KeyframeSequence instantly</span>
+            </button>
+            <button type="button" id="exp-save-luau" class="exp-card">
+              <strong>Save .LUA Script</strong>
+              <span>Download standalone Luau builder script</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="export-status-box" class="export-status hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../studio3d/vendor/three.min.js"></script>
+  <script src="../studio3d/studio3d-geo.js"></script>
+  <script src="animstudio-import.js"></script>
+  <script src="animstudio-roblox.js"></script>
+  <script src="animstudio.js"></script>
+</body>
+</html>

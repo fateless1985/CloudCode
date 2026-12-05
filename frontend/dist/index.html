@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="liquid-glass">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>CloudCode</title>
+  <link rel="icon" type="image/png" href="assets/cloudcode-logo.png" />
+  <link rel="stylesheet" href="./app.css" />
+  <link rel="stylesheet" href="./enhancements.css" />
+  <script src="./app.js"></script>
+  <script src="./enhancements.js"></script>
+</head>
+<body>
+  <!-- Fire Startup Splash Animation -->
+  <div id="cc-splash" class="cc-splash" aria-hidden="true">
+    <div class="cc-splash-orb">
+      <img src="assets/cloudcode-logo.png" alt="CloudCode" />
+    </div>
+    <div class="cc-splash-title">CloudCode</div>
+    <div class="cc-splash-sub">Liquid Glass · Studio Ready</div>
+    <div class="cc-splash-bar"><div class="cc-splash-bar-fill"></div></div>
+  </div>
+  <div id="app" class="app-shell">
+    <!-- Background Wallpaper layer (replaces the gradient canvas when active) -->
+    <div class="bg-wallpaper" id="bg-wallpaper" aria-hidden="true">
+      <div class="bg-wallpaper-scrim"></div>
+    </div>
+
+    <!-- Painterly twilight-cloud atmospheric backdrop for optical Liquid Glass refraction -->
+    <div class="sky-backdrop" aria-hidden="true">
+      <div class="sky-orb sky-orb-1"></div>
+      <div class="sky-orb sky-orb-2"></div>
+      <div class="sky-orb sky-orb-3"></div>
+      <div class="sky-orb sky-orb-4"></div>
+      <!-- the faint optical sky-grid overlay was removed —
+           users found the hairline grid across the whole app distracting.
+           Liquid glass refraction still reads fine against the wallpaper
+           and drifting orbs. -->
+      <div class="sky-vignette"></div>
+    </div>
+
+    <!-- Xmas canvas snowfall (sprite-cached 60fps engine in app.js, above glass panels) -->
+    <canvas id="xmas-snow-canvas" class="xmas-snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- Santa's sleigh — randomly flies across the sky under the Xmas
+         theme (engine + scheduler live in app.js) -->
+    <div id="xmas-sleigh" class="xmas-sleigh" aria-hidden="true">
+      <div class="xmas-sleigh-inner">
+        <svg viewBox="0 0 420 170" width="420" height="170" focusable="false">
+          <defs>
+            <radialGradient id="xmas-nose-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(255, 94, 80, 0.95)" />
+              <stop offset="45%" stop-color="rgba(255, 94, 80, 0.38)" />
+              <stop offset="100%" stop-color="rgba(255, 94, 80, 0)" />
+            </radialGradient>
+            <linearGradient id="xmas-sleigh-body" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d84a40" />
+              <stop offset="100%" stop-color="#9e2a24" />
+            </linearGradient>
+          </defs>
+
+          <!-- sparkle trail behind the sleigh -->
+          <g fill="#ffffff" opacity="0.7">
+            <circle cx="8" cy="118" r="1.6" />
+            <circle cx="20" cy="108" r="1.1" opacity="0.6" />
+            <circle cx="14" cy="130" r="1.2" opacity="0.5" />
+            <circle cx="30" cy="126" r="1.7" opacity="0.8" />
+            <circle cx="42" cy="112" r="1.0" opacity="0.45" />
+          </g>
+
+          <!-- ===== SLEIGH (behind the reindeer) ===== -->
+          <g>
+            <!-- golden runner -->
+            <path d="M44 152 Q40 162 54 162 L142 162 Q156 162 152 150" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round" />
+            <line x1="66" y1="136" x2="66" y2="158" stroke="#e8b04a" stroke-width="3.4" />
+            <line x1="100" y1="136" x2="100" y2="158" stroke="#e8b04a" stroke-width="3.4" />
+            <line x1="132" y1="134" x2="132" y2="158" stroke="#e8b04a" stroke-width="3.4" />
+            <!-- sleigh body -->
+            <path d="M52 128 Q48 100 74 94 L146 90 Q154 90 156 98 L156 124 Q156 132 146 132 L64 132 Q54 132 52 128 Z" fill="url(#xmas-sleigh-body)" />
+            <!-- curled front -->
+            <path d="M146 90 Q176 88 178 104 Q178 116 164 118 Q174 110 170 102 Q166 94 148 98 Z" fill="url(#xmas-sleigh-body)" />
+            <!-- golden rim line -->
+            <path d="M58 116 Q104 110 150 108" fill="none" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round" />
+            <!-- gift sack -->
+            <ellipse cx="76" cy="98" rx="15" ry="13" fill="#1d4a34" />
+            <path d="M70 88 Q76 82 82 88" fill="none" stroke="#f2c14e" stroke-width="2.2" stroke-linecap="round" />
+            <rect x="81" y="88" width="9" height="7" rx="1.6" fill="#e0443e" transform="rotate(14 85 91)" />
+
+            <!-- ===== SANTA in the sleigh ===== -->
+            <g>
+              <!-- body/suit -->
+              <path d="M94 130 Q92 104 112 100 L126 100 Q140 104 138 130 Z" fill="#e0443e" />
+              <!-- suit trim -->
+              <path d="M98 130 Q112 122 134 128" fill="none" stroke="#fff8f2" stroke-width="3.2" stroke-linecap="round" />
+              <!-- waving arm -->
+              <path d="M128 108 L146 94 L151 99 L134 116 Z" fill="#e0443e" />
+              <circle cx="150" cy="97" r="4" fill="#f6c9a4" />
+              <!-- beard -->
+              <circle cx="114" cy="94" r="10" fill="#fdf9f4" />
+              <path d="M106 98 Q114 108 122 98" fill="#fdf9f4" />
+              <!-- face -->
+              <circle cx="118" cy="90" r="7" fill="#f6c9a4" />
+              <!-- eyes -->
+              <circle cx="116.5" cy="89" r="1.1" fill="#26160f" />
+              <circle cx="121.5" cy="89" r="1.1" fill="#26160f" />
+              <!-- hat -->
+              <path d="M110 84 Q113 68 126 70 Q138 72 136 82 Z" fill="#e0443e" />
+              <circle cx="137" cy="71" r="4" fill="#fdf9f4" />
+              <rect x="108" y="81" width="15" height="4" rx="2" fill="#fdf9f4" />
+            </g>
+          </g>
+
+          <!-- ===== REINDEER (pulling in front) ===== -->
+          <!-- harness lines from sleigh to team -->
+          <g stroke="#f2c14e" stroke-width="1.8" opacity="0.85" fill="none">
+            <path d="M158 112 Q190 96 216 92" />
+            <path d="M158 120 Q196 106 224 104" />
+            <path d="M242 100 Q262 94 282 92" />
+          </g>
+
+          <!-- back reindeer -->
+          <g fill="#2b1c14" transform="translate(158 52) scale(0.86)">
+            <path d="M28 40 L4 50 L-2 57 L12 55 L34 46 Z" />
+            <path d="M64 36 L94 28 L102 33 L86 40 L60 44 Z" />
+            <path d="M26 26 Q42 14 68 22 Q84 26 86 36 Q80 48 60 48 Q38 50 28 40 Z" />
+            <path d="M70 22 L84 6 L96 2 L100 6 L88 14 L78 28 Z" />
+            <g stroke="#2b1c14" stroke-width="2.4" fill="none" stroke-linecap="round">
+              <path d="M90 2 L84 -10" />
+              <path d="M87 -4 L78 -8" />
+              <path d="M94 1 L100 -10" />
+              <path d="M97 -4 L104 -8" />
+            </g>
+            <path d="M26 28 L16 22 L24 32 Z" />
+          </g>
+
+          <!-- middle reindeer -->
+          <g fill="#31211a" transform="translate(238 40) scale(0.94)">
+            <path d="M28 40 L4 50 L-2 57 L12 55 L34 46 Z" />
+            <path d="M64 36 L94 28 L102 33 L86 40 L60 44 Z" />
+            <path d="M26 26 Q42 14 68 22 Q84 26 86 36 Q80 48 60 48 Q38 50 28 40 Z" />
+            <path d="M70 22 L84 6 L96 2 L100 6 L88 14 L78 28 Z" />
+            <g stroke="#31211a" stroke-width="2.4" fill="none" stroke-linecap="round">
+              <path d="M90 2 L84 -10" />
+              <path d="M87 -4 L78 -8" />
+              <path d="M94 1 L100 -10" />
+              <path d="M97 -4 L104 -8" />
+            </g>
+            <path d="M26 28 L16 22 L24 32 Z" />
+          </g>
+
+          <!-- Rudolph — lead reindeer with glowing nose -->
+          <g fill="#3a2820" transform="translate(316 30)">
+            <path d="M28 40 L4 50 L-2 57 L12 55 L34 46 Z" />
+            <path d="M64 36 L94 28 L102 33 L86 40 L60 44 Z" />
+            <path d="M26 26 Q42 14 68 22 Q84 26 86 36 Q80 48 60 48 Q38 50 28 40 Z" />
+            <path d="M70 22 L84 6 L96 2 L100 6 L88 14 L78 28 Z" />
+            <g stroke="#3a2820" stroke-width="2.6" fill="none" stroke-linecap="round">
+              <path d="M90 2 L84 -12" />
+              <path d="M87 -5 L78 -10" />
+              <path d="M94 1 L100 -12" />
+              <path d="M97 -5 L105 -10" />
+            </g>
+            <path d="M26 28 L16 22 L24 32 Z" />
+            <!-- glowing red nose -->
+            <circle cx="102" cy="5" r="10" fill="url(#xmas-nose-glow)" />
+            <circle cx="102" cy="5" r="3.8" fill="#ff5e50" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Liquid Glass optical refraction filters (rounded-bevel normal maps).
+         The full filter graph (feImage normal map -> per-channel chromatic
+         dispersion displacement -> screen recombine) is generated at runtime by
+         installLiquidLensMaps() in app.js: one filter per material mode and per
+         shape class (panel / rail / pill). Applied on background layers only
+         (never on text containers) to avoid the Chromium text-duplication bug
+         with SVG backdrop filters. -->
+
+    <div class="app-body">
+
+    <!-- Dynamic Island — Apple-style morphing status pill (idle → active →
+         done → expanded). moved out of the page header and pinned
+         to the true window top-center, exactly like the macOS Dynamic Island
+         (also stays visible in the 3D Studio view where the header hides). -->
+    <div id="dynamic-island" class="dynamic-island" data-island="idle" role="status" aria-live="polite" aria-label="CloudCode activity status">
+      <button type="button" id="island-pill" class="island-pill" aria-expanded="false" title="CloudCode status — click to expand">
+        <span class="island-dot" id="island-dot" aria-hidden="true"></span>
+        <span class="island-label" id="island-label">CloudCode · Ready</span>
+        <span class="island-wave" id="island-wave" aria-hidden="true">
+          <span class="island-wave-bar"></span><span class="island-wave-bar"></span><span class="island-wave-bar"></span>
+        </span>
+      </button>
+      <div class="island-expanded" id="island-expanded" aria-hidden="true">
+        <div class="island-expanded-head">
+          <span class="island-expanded-title" id="island-expanded-title">CloudCode</span>
+          <span class="island-expanded-sub" id="island-expanded-sub">All systems idle</span>
+        </div>
+        <div class="island-actions">
+          <button type="button" id="island-action-pause" class="island-action" title="Pause the current generation">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>
+            <span>Pause</span>
+          </button>
+          <button type="button" id="island-action-undo" class="island-action" title="Undo to the last checkpoint">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+            <span>Undo</span>
+          </button>
+          <button type="button" id="island-action-stop" class="island-action" title="Stop the running task">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+            <span>Stop</span>
+          </button>
+          <button type="button" id="island-action-logs" class="island-action" title="Open the live log stream">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+            <span>Logs</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Liquid Glass Side Rail (macOS 26 Tahoe Architecture) -->
+    <aside class="siderail-wrap">
+      <div class="siderail glass-panel">
+        <!-- Top: Real CloudCode logo squircle + clean single-line wordmark -->
+        <button type="button" id="topbar-brand-btn" class="siderail-brand" title="CloudCode Overview">
+          <span class="brand-icon-wrap">
+            <span class="brand-logo" role="img" aria-label="CloudCode"></span>
+          </span>
+          <span class="brand-title">CloudCode</span>
+        </button>
+
+        <!-- Vertical macOS 26 Liquid Glass Segmented Rail -->
+        <nav class="tahoe-segmented siderail-nav" id="main-nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-pill active" data-view="dashboard" title="Overview">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg></span>
+            <span class="nav-pill-label">Overview</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="mcp" title="MCP Servers">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="6" rx="2"></rect><rect x="2" y="15" width="20" height="6" rx="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg></span>
+            <span class="nav-pill-label">MCP</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="ai-list" title="Supported AI Platforms">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"></path><path d="M5 3v4"></path><path d="M19 17v4"></path><path d="M3 5h4"></path><path d="M17 19h4"></path></svg></span>
+            <span class="nav-pill-label">AI List</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="api" title="AI Chat &amp; Providers">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path></svg></span>
+            <span class="nav-pill-label">AI Chat</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="studio3d" title="3D Studio">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></span>
+            <span class="nav-pill-label">3D Studio</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="animstudio" title="Animation Studio">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.2"></circle><path d="M12 7v6"></path><path d="M7.5 10.5L12 12l4.5-1.5"></path><path d="M8.5 20.5L12 13l3.5 7.5"></path></svg></span>
+            <span class="nav-pill-label">Animation Studio</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="playground" title="Tool Playground">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg></span>
+            <span class="nav-pill-label">Playground</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="cloudconnect" title="CloudConnect">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"></rect><rect x="16" y="3" width="5" height="5" rx="1"></rect><rect x="3" y="16" width="5" height="5" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M21 21v.01"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M3 12h.01"></path><path d="M12 3h.01"></path><path d="M12 16v.01"></path><path d="M16 12h1"></path><path d="M21 12v.01"></path><path d="M12 21v-1"></path></svg></span>
+            <span class="nav-pill-label">CloudConnect</span><span id="cc-pending-badge" class="nav-pill-badge hidden">0</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="vault" title="Cloud &amp; Local Vault">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1.5"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><line x1="10" y1="12" x2="14" y2="12"></line></svg></span>
+            <span class="nav-pill-label">Vault</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="skills" title="Skills">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"></path><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"></path></svg></span>
+            <span class="nav-pill-label">Skills</span>
+          </button>
+          <button type="button" class="nav-pill" data-view="logs" title="Live Logs">
+            <span class="nav-pill-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
+            <span class="nav-pill-label">Logs</span>
+          </button>
+        </nav>
+
+        <!-- Bottom: Compact glass controls (Bridge, Cmd+K, Theme Pill, Settings Gear) -->
+        <div class="siderail-controls">
+          <button type="button" class="bridge-capsule" id="topbar-bridge-capsule" title="Click to copy WebSocket URL" aria-label="Copy WebSocket URL">
+            <span class="status-dot stopped" id="topbar-bridge-dot"></span>
+            <span class="bridge-capsule-port mono" id="topbar-bridge-port">:17615</span>
+            <svg class="icon icon-xs bridge-copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+
+          <button type="button" id="cmdk-trigger-btn" class="cmdk-hint-chip" title="Command Palette (Ctrl+K / Cmd+K)" aria-label="Open command palette">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span class="cmdk-hint-label mono">Ctrl K</span>
+          </button>
+
+          <div class="theme-switcher-wrap" id="theme-switcher-wrap">
+            <button type="button" id="theme-switcher-btn" class="theme-pill-btn" aria-haspopup="true" aria-expanded="false" aria-controls="theme-popover" title="Switch Theme">
+              <span class="theme-dot-swatch" id="topbar-theme-dot" data-swatch="liquid-glass"></span>
+              <span id="topbar-theme-label" class="theme-btn-label">Liquid Glass</span>
+              <svg class="icon icon-xs chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div id="theme-popover" class="theme-popover glass-panel hidden" role="menu" aria-label="Choose Theme">
+              <div class="theme-popover-head">
+                <span class="theme-popover-title">Theme</span>
+                <span class="theme-popover-hint">Instant</span>
+              </div>
+              <div class="theme-pop-list">
+                <button type="button" class="theme-pop-item active" data-theme-pick="liquid-glass" role="menuitemradio" aria-checked="true">
+                  <span class="theme-pop-swatch swatch-liquid-glass"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Liquid Glass</span>
+                    <span class="theme-pop-desc">macOS 26 neutral frosted crystal</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+
+                <button type="button" class="theme-pop-item" data-theme-pick="cloud-sky" role="menuitemradio" aria-checked="false">
+                  <span class="theme-pop-swatch swatch-cloud-sky"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Cloud Sky Light</span>
+                    <span class="theme-pop-desc">Bright daylight frosted glass</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+
+                <button type="button" class="theme-pop-item" data-theme-pick="cloud-dark" role="menuitemradio" aria-checked="false">
+                  <span class="theme-pop-swatch swatch-cloud-dark"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Obsidian Slate</span>
+                    <span class="theme-pop-desc">Matte dark studio slate</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+
+                <button type="button" class="theme-pop-item" data-theme-pick="midnight-oled" role="menuitemradio" aria-checked="false">
+                  <span class="theme-pop-swatch swatch-midnight-oled"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Midnight OLED</span>
+                    <span class="theme-pop-desc">Deep black &amp; ice-blue hairlines</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+
+                <button type="button" class="theme-pop-item" data-theme-pick="midnight-ink" role="menuitemradio" aria-checked="false">
+                  <span class="theme-pop-swatch swatch-midnight-ink"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Midnight Ink</span>
+                    <span class="theme-pop-desc">Pure black ink, zero color tints</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+
+                <button type="button" class="theme-pop-item" data-theme-pick="xmas" role="menuitemradio" aria-checked="false">
+                  <span class="theme-pop-swatch swatch-xmas"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Xmas</span>
+                    <span class="theme-pop-desc">Pine, crimson &amp; gold with snowfall &amp; music</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                </button>
+
+                <button type="button" class="theme-pop-item" data-theme-pick="sakura" role="menuitemradio" aria-checked="false">
+                  <span class="theme-pop-swatch swatch-sakura"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Sakura Bloom</span>
+                    <span class="theme-pop-desc">Cherry blossom pink &amp; plum twilight glass</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+
+                <button type="button" class="theme-pop-item" data-theme-pick="cyber-neon" role="menuitemradio" aria-checked="false">
+                  <span class="theme-pop-swatch swatch-cyber-neon"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Cyber Neon</span>
+                    <span class="theme-pop-desc">Electric cyan &amp; magenta midnight glass</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+
+                <button type="button" class="theme-pop-item" data-theme-pick="emerald-forest" role="menuitemradio" aria-checked="false">
+                  <span class="theme-pop-swatch swatch-emerald-forest"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Emerald Forest</span>
+                    <span class="theme-pop-desc">Deep pine &amp; jade frosted glass</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+
+                <button type="button" class="theme-pop-item" data-theme-pick="sunset-amber" role="menuitemradio" aria-checked="false">
+                  <span class="theme-pop-swatch swatch-sunset-amber"></span>
+                  <span class="theme-pop-text">
+                    <span class="theme-pop-name">Sunset Amber</span>
+                    <span class="theme-pop-desc">Warm coral, burnt orange &amp; gold glass</span>
+                  </span>
+                  <svg class="icon icon-xs theme-pop-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+              </div>
+
+              <div class="theme-popover-head glass-pop-head">
+                <span class="theme-popover-title">Glass Material</span>
+                <span class="theme-popover-hint" id="glass-pop-current">Frosted</span>
+              </div>
+              <div class="glass-pop-grid" role="radiogroup" aria-label="Glass Material">
+                <button type="button" class="glass-pop-chip" data-glass-pick="clear" role="radio" aria-checked="false" title="Clear Liquid">
+                  <span class="glass-pop-dot glass-pop-dot-clear"></span>
+                  <span>Clear</span>
+                </button>
+                <button type="button" class="glass-pop-chip active" data-glass-pick="frosted" role="radio" aria-checked="true" title="Frosted">
+                  <span class="glass-pop-dot glass-pop-dot-frosted"></span>
+                  <span>Frosted</span>
+                </button>
+                <button type="button" class="glass-pop-chip" data-glass-pick="pearl" role="radio" aria-checked="false" title="Pearl Sheen">
+                  <span class="glass-pop-dot glass-pop-dot-pearl"></span>
+                  <span>Pearl</span>
+                </button>
+                <button type="button" class="glass-pop-chip" data-glass-pick="reflective" role="radio" aria-checked="false" title="Reflective">
+                  <span class="glass-pop-dot glass-pop-dot-reflective"></span>
+                  <span>Reflective</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="topbar-settings-btn" class="icon-circle-btn" data-view="settings" title="Settings" aria-label="Settings">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+
+          <!-- Collapse the rail to icon-only mode -->
+          <button type="button" id="siderail-collapse-btn" class="icon-circle-btn siderail-collapse-btn" aria-expanded="true" aria-label="Collapse side rail" title="Collapse side rail (Ctrl+B)">
+            <svg class="icon icon-sm siderail-collapse-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+              <polyline points="16 8.5 19 11.5 22 8.5" transform="translate(-5 1.5)"></polyline>
+            </svg>
+            <svg class="icon icon-sm siderail-expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <line x1="9" y1="3" x2="9" y2="21"></line>
+              <polyline points="13 8.5 16 11.5 19 8.5" transform="translate(-4 1.5)"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Scrollable Main Content Canvas -->
+    <main class="content-scroll">
+      <div class="view-page-header">
+        <div class="view-page-titles">
+          <h1 id="page-title" class="page-title">Overview</h1>
+          <p id="page-subtitle" class="page-subtitle">Bridge status, Roblox Studio detection, and MCP workspace</p>
+        </div>
+        <div id="page-header-meta" class="page-header-meta"></div>
+      </div>
+
+      <!-- VIEW 1: OVERVIEW -->
+      <section id="view-dashboard" class="view active" aria-labelledby="page-title">
+        <!-- Quick Mode Switcher: Cloud Studio vs Cloud Agent -->
+        <div class="overview-mode-bar glass-panel" role="tablist" aria-label="Workspace Mode">
+          <div class="overview-mode-info">
+            <strong style="font-size:13px">Workspace Mode</strong>
+            <span class="muted text-xs">Jump straight into Roblox Studio / 3D Studio or autonomous Cloud Agent</span>
+          </div>
+          <div class="overview-mode-switch" id="overview-mode-switch">
+            <button type="button" class="overview-mode-btn active" id="ov-mode-studio" data-ov-mode="studio" role="tab" aria-selected="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5"/><path d="M12 12v10"/></svg>
+              <span>Cloud Studio</span>
+            </button>
+            <button type="button" class="overview-mode-btn" id="ov-mode-agent" data-ov-mode="agent" role="tab" aria-selected="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/></svg>
+              <span>Cloud Agent</span>
+            </button>
+          </div>
+        </div>
+        <div class="dashboard-hero-grid">
+          <!-- Bridge Status Card -->
+          <article class="card card-hero glass-panel">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon card-icon-azure">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                    <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="card-title">WebSocket Bridge</h2>
+                  <p class="card-desc">Local MCP and extension endpoint</p>
+                </div>
+              </div>
+              <span id="dash-bridge-badge" class="badge badge-stopped">
+                <span class="status-dot stopped"></span>
+                <span>Stopped</span>
+              </span>
+            </div>
+
+            <div class="ws-url-box glass-well">
+              <div class="ws-url-label">WebSocket URL</div>
+              <div class="ws-url-row">
+                <code id="dash-ws-url" class="mono ws-url-value">ws://127.0.0.1:17615</code>
+                <button type="button" id="dash-copy-ws-btn" class="btn btn-glass btn-xs">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="hero-metrics">
+              <div class="metric-tile glass-well">
+                <span class="metric-label">Connected Clients</span>
+                <span id="dash-clients" class="metric-value">0</span>
+              </div>
+              <div class="metric-tile glass-well">
+                <span class="metric-label">Uptime</span>
+                <span id="dash-uptime" class="metric-value mono">00:00:00</span>
+              </div>
+              <div class="metric-tile glass-well">
+                <span class="metric-label">Port</span>
+                <span id="dash-port" class="metric-value mono">17615</span>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button type="button" id="dash-bridge-toggle-btn" class="btn btn-primary">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span id="dash-bridge-toggle-label">Start Bridge</span>
+              </button>
+              <button type="button" class="btn btn-glass" data-goto="logs">
+                <span>View Logs</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Roblox Studio Detection Card -->
+          <article class="card glass-panel">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon card-icon-sky">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="card-title">Roblox Studio</h2>
+                  <p class="card-desc">Installation path and MCP readiness</p>
+                </div>
+              </div>
+              <span id="dash-studio-badge" class="badge badge-neutral">Scanning...</span>
+            </div>
+
+            <div class="studio-info-list glass-well">
+              <div class="info-row">
+                <span class="info-label">Executable Path</span>
+                <code id="dash-studio-path" class="info-value mono truncate">—</code>
+              </div>
+              <div class="info-row">
+                <span class="info-label">MCP Readiness</span>
+                <span id="dash-studio-mcp" class="badge badge-neutral">—</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Status Details</span>
+                <span id="dash-studio-msg" class="info-value muted">—</span>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button type="button" id="dash-rescan-studio-btn" class="btn btn-glass">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Re-scan</span>
+              </button>
+              <button type="button" class="btn btn-ghost" data-goto="settings">
+                <span>Override Path</span>
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Summary KPI Strip -->
+        <div class="kpi-grid">
+          <button type="button" class="kpi-card glass-panel" data-goto="mcp">
+            <div class="kpi-top">
+              <span class="kpi-label">MCP Servers</span>
+              <span class="kpi-icon kpi-icon-azure">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="2"></rect><rect x="2" y="14" width="20" height="7" rx="2"></rect></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="dash-kpi-mcp">0</div>
+            <div class="kpi-foot" id="dash-kpi-mcp-sub">Configured servers</div>
+          </button>
+
+          <button type="button" class="kpi-card glass-panel" data-goto="playground">
+            <div class="kpi-top">
+              <span class="kpi-label">Discovered Tools</span>
+              <span class="kpi-icon kpi-icon-sky">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="dash-kpi-tools">0</div>
+            <div class="kpi-foot">Ready in Playground</div>
+          </button>
+
+          <button type="button" class="kpi-card glass-panel" data-goto="skills">
+            <div class="kpi-top">
+              <span class="kpi-label">Local Skills</span>
+              <span class="kpi-icon kpi-icon-emerald">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="dash-kpi-skills">0</div>
+            <div class="kpi-foot">Markdown skill files</div>
+          </button>
+
+          <button type="button" class="kpi-card glass-panel" data-goto="logs">
+            <div class="kpi-top">
+              <span class="kpi-label">Log Entries</span>
+              <span class="kpi-icon kpi-icon-amber">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="dash-kpi-logs">0</div>
+            <div class="kpi-foot">Live bridge &amp; MCP stream</div>
+          </button>
+        </div>
+
+        <!-- Quick Actions & Recent Activity -->
+        <div class="dashboard-bottom-grid">
+          <article class="card glass-panel">
+            <div class="card-header">
+              <h2 class="card-title">Quick Actions</h2>
+            </div>
+            <div class="quick-actions-grid">
+              <button type="button" class="quick-action-btn quick-action-featured glass-well" id="qa-open-studio3d" data-goto="studio3d">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2 3 7v10l9 5 9-5V7l-9-5z"></path>
+                  <path d="M3 7l9 5 9-5"></path>
+                  <path d="M12 12v10"></path>
+                </svg>
+                <span class="qa-featured-text">
+                  <span class="qa-featured-title">Open 3D Studio</span>
+                  <span class="qa-featured-sub">Model, texture, light &amp; export .GLB / .OBJ / .STL / .PY</span>
+                </span>
+                <span class="badge badge-sky">Built-in</span>
+              </button>
+              <button type="button" class="quick-action-btn glass-well" id="qa-add-mcp">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Add MCP Server</span>
+              </button>
+              <button type="button" class="quick-action-btn glass-well" data-goto="ai-list">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"></path></svg>
+                <span>Supported AI List (16)</span>
+              </button>
+              <button type="button" class="quick-action-btn glass-well" data-goto="playground">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>Test MCP Tool</span>
+              </button>
+              <button type="button" class="quick-action-btn glass-well" id="qa-new-skill">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><line x1="12" y1="11" x2="12" y2="17"></line><line x1="9" y1="14" x2="15" y2="14"></line></svg>
+                <span>New Skill</span>
+              </button>
+            </div>
+          </article>
+
+          <article class="card glass-panel">
+            <div class="card-header">
+              <h2 class="card-title">Recent Activity</h2>
+              <button type="button" class="btn btn-ghost btn-xs" data-goto="logs">See All</button>
+            </div>
+            <div id="dash-recent-logs" class="mini-log-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MCP SERVERS -->
+      <section id="view-mcp" class="view" aria-labelledby="page-title">
+        <article class="card glass-panel mcp-header-card">
+          <div class="mcp-header-main">
+            <div class="card-title-group">
+              <span class="card-icon card-icon-azure">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="7" rx="2.2"></rect>
+                  <rect x="2" y="14" width="20" height="7" rx="2.2"></rect>
+                  <line x1="6" y1="6.5" x2="6.01" y2="6.5"></line>
+                  <line x1="6" y1="17.5" x2="6.01" y2="17.5"></line>
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <div class="mcp-header-title-row">
+                  <h2 class="card-title">MCP Server Instances</h2>
+                  <span id="mcp-header-summary" class="badge badge-neutral">0 / 0 active</span>
+                </div>
+                <p class="card-desc">Run local Model Context Protocol processes or launch supported web AI platforms for CloudCode.</p>
+              </div>
+            </div>
+
+            <button type="button" id="mcp-ai-list-btn" class="btn btn-glass-ai" data-goto="ai-list">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"></path>
+              </svg>
+              <span>Supported AI List (16) →</span>
+            </button>
+          </div>
+        </article>
+
+        <div class="view-toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="mcp-search-input" class="input input-search" placeholder="Search servers..." />
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" id="mcp-refresh-btn" class="btn btn-glass btn-sm">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              <span>Refresh</span>
+            </button>
+            <button type="button" id="mcp-add-btn" class="btn btn-primary btn-sm">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>Add MCP Server</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mcp-servers-list" class="mcp-grid"></div>
+      </section>
+
+      <!-- VIEW 3: SUPPORTED AI LIST -->
+      <section id="view-ai-list" class="view" aria-labelledby="page-title">
+        <div class="view-toolbar ai-toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="ai-search-input" class="input input-search" placeholder="Search AI platforms..." />
+            </div>
+
+            <div class="filter-pills" id="ai-category-filters" role="group" aria-label="Filter AI platforms">
+              <button type="button" class="filter-pill active" data-ai-category="All">All</button>
+              <button type="button" class="filter-pill" data-ai-category="Recommended">Recommended</button>
+              <button type="button" class="filter-pill" data-ai-category="Coding">Coding</button>
+              <button type="button" class="filter-pill" data-ai-category="Multi-Model">Multi-Model</button>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <span id="ai-count-badge" class="badge badge-neutral">16 platforms</span>
+            <button type="button" class="btn btn-glass btn-sm" data-goto="mcp">
+              <span>← MCP Servers</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="ai-platforms-grid" class="ai-grid"></div>
+      </section>
+
+      <!-- VIEW 4: CLOUDCODE 3D STUDIO -->
+      <section id="view-studio3d" class="view view-studio3d glass-panel" aria-label="CloudCode 3D Studio">
+        <iframe
+          id="studio3d-frame"
+          class="studio3d-frame"
+          title="CloudCode 3D Studio"
+          data-src="studio3d/studio3d.html"
+        ></iframe>
+      </section>
+
+      <!-- VIEW 4B: CLOUDCODE ANIMATION STUDIO -->
+      <section id="view-animstudio" class="view view-studio3d view-animstudio glass-panel" aria-label="CloudCode Animation Studio">
+        <iframe
+          id="animstudio-frame"
+          class="studio3d-frame"
+          title="CloudCode Animation Studio"
+          data-src="animstudio/animstudio.html"
+        ></iframe>
+      </section>
+
+      <!-- VIEW 5: TOOL PLAYGROUND -->
+      <section id="view-playground" class="view view-split" aria-labelledby="page-title">
+        <aside class="split-sidebar card glass-panel">
+          <div class="split-sidebar-header">
+            <div class="search-box">
+              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="pg-tool-search" class="input input-search" placeholder="Search tools or servers..." />
+            </div>
+            <div class="filter-row">
+              <select id="pg-server-filter" class="select select-sm" aria-label="Filter by server"></select>
+              <button type="button" id="pg-refresh-tools-btn" class="icon-btn" title="Refresh tools" aria-label="Refresh tools">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div id="pg-tools-list" class="split-list"></div>
+        </aside>
+
+        <div class="split-main">
+          <div id="pg-empty-state" class="card glass-panel empty-panel">
+            <svg class="icon icon-lg muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            <h3>Select an MCP tool</h3>
+            <p class="muted">Pick a tool from the left list to inspect its JSON schema and run it live.</p>
+          </div>
+
+          <div id="pg-workbench" class="workbench hidden">
+            <article class="card glass-panel">
+              <div class="card-header">
+                <div class="tool-title-block">
+                  <div class="tool-title-row">
+                    <span id="pg-selected-server" class="badge badge-azure">server</span>
+                    <h2 id="pg-selected-name" class="card-title mono">tool_name</h2>
+                  </div>
+                  <p id="pg-selected-desc" class="card-desc"></p>
+                </div>
+                <button type="button" id="pg-toggle-schema-btn" class="btn btn-ghost btn-xs">Show / Hide Schema</button>
+              </div>
+
+              <div id="pg-schema-container" class="schema-panel">
+                <div class="section-subbar">
+                  <span class="subbar-label">Input Schema (JSON Schema)</span>
+                  <button type="button" id="pg-gen-template-btn" class="btn btn-ghost btn-xs">Fill Template</button>
+                </div>
+                <pre id="pg-schema-code" class="code-block mono"></pre>
+              </div>
+
+              <div id="pg-luau-helper" class="luau-helper hidden">
+                <div class="luau-helper-header">
+                  <span class="badge badge-sky">Luau Helper</span>
+                  <span class="muted text-xs">Quick Roblox Studio Luau snippets:</span>
+                </div>
+                <div id="pg-luau-chips" class="chip-row"></div>
+              </div>
+
+              <div class="editor-block">
+                <div class="section-subbar">
+                  <label for="pg-args-editor" class="subbar-label">Arguments (JSON)</label>
+                  <div class="subbar-actions">
+                    <span id="pg-json-status" class="json-status valid">Valid JSON</span>
+                    <button type="button" id="pg-format-json-btn" class="btn btn-ghost btn-xs">Format</button>
+                  </div>
+                </div>
+                <textarea id="pg-args-editor" class="code-textarea mono" rows="5" spellcheck="false">{}</textarea>
+              </div>
+
+              <div class="card-actions between">
+                <span class="muted text-xs">Tip: Press Ctrl + Enter to run</span>
+                <button type="button" id="pg-run-btn" class="btn btn-primary">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                  <span>Run</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="card glass-panel result-card">
+              <div class="card-header">
+                <div class="tool-title-row">
+                  <h3 class="card-title">Execution Result</h3>
+                  <span id="pg-result-status" class="badge badge-neutral hidden">—</span>
+                  <span id="pg-result-latency" class="badge badge-mono hidden">0 ms</span>
+                </div>
+                <button type="button" id="pg-copy-result-btn" class="btn btn-ghost btn-xs">Copy</button>
+              </div>
+              <pre id="pg-result-output" class="code-block code-block-tall mono">No tool has been executed yet.</pre>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5.5: CLOUDCONNECT (QR Pairing & USB Tunnel) -->
+      <section id="view-cloudconnect" class="view" aria-labelledby="page-title">
+        <div class="cc-toolbar">
+          <div class="segmented-control" id="cc-tab-control" role="tablist" aria-label="CloudConnect mode">
+            <button type="button" id="cc-tab-qr" class="seg-btn active" data-cc-tab="qr" role="tab" aria-selected="true">QR Pairing</button>
+            <button type="button" id="cc-tab-usb" class="seg-btn" data-cc-tab="usb" role="tab" aria-selected="false">USB Connect</button>
+          </div>
+          <div class="toolbar-right">
+            <span id="cc-version-badge" class="badge badge-neutral">CloudConnect v1</span>
+            <button type="button" id="cc-refresh-btn" class="btn btn-glass btn-sm">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="cc-grid">
+          <!-- QR Pairing tab -->
+          <article id="cc-panel-qr" class="card glass-panel cc-panel">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon card-icon-azure">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="5" y="5" width="5" height="5" rx="1"></rect>
+                    <rect x="14" y="5" width="5" height="5" rx="1"></rect>
+                    <rect x="5" y="14" width="5" height="5" rx="1"></rect>
+                    <path d="M14 14h3v3h-3z"></path>
+                    <path d="M14 19h2"></path>
+                    <path d="M19 14h1"></path>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="card-title">QR Pairing</h2>
+                  <p class="card-desc">Scan with your phone to pair over the local network</p>
+                </div>
+              </div>
+              <span id="cc-status-badge" class="badge badge-stopped">
+                <span class="status-dot stopped" id="cc-status-dot"></span>
+                <span id="cc-status-text">Stopped</span>
+              </span>
+            </div>
+
+            <div class="cc-status-row glass-well">
+              <div class="cc-status-info">
+                <span class="cc-status-label">Server</span>
+                <span id="cc-endpoint" class="mono cc-endpoint-value">—</span>
+              </div>
+              <button type="button" id="cc-toggle-btn" class="btn btn-primary btn-sm">
+                <span id="cc-toggle-label">Start</span>
+              </button>
+            </div>
+
+            <div class="cc-qr-row">
+              <div class="cc-qr-card glass-well">
+                <img id="cc-qr-img" class="cc-qr-img" alt="CloudConnect pairing QR code" src="assets/preview-cloudconnect-qr.png" />
+                <div id="cc-qr-fallback" class="cc-qr-fallback hidden">
+                  <span class="muted text-xs">QR unavailable — pair via URL below</span>
+                </div>
+              </div>
+              <div class="cc-pairing-meta">
+                <div class="form-field">
+                  <label class="field-label">Pairing URL</label>
+                  <div class="cc-copy-row">
+                    <code id="cc-pair-url" class="mono cc-pair-url truncate">—</code>
+                    <button type="button" id="cc-copy-url-btn" class="btn btn-glass btn-xs">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <div class="field-label-row">
+                    <label class="field-label">PIN</label>
+                    <span id="cc-pin-countdown" class="badge badge-mono hidden">—</span>
+                  </div>
+                  <div class="cc-copy-row">
+                    <span id="cc-pin" class="mono cc-pin">——————</span>
+                    <button type="button" id="cc-copy-pin-btn" class="btn btn-glass btn-xs">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                      </svg>
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="cc-hint">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="16" x2="12" y2="12"></line>
+                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                  </svg>
+                  <span>Scan with your phone — approve the PIN shown here.</span>
+                </div>
+                <div class="card-actions">
+                  <button type="button" id="cc-regen-btn" class="btn btn-glass btn-sm">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                    <span>Regenerate Pairing</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- USB Connect tab -->
+          <article id="cc-panel-usb" class="card glass-panel cc-panel hidden">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon card-icon-sky">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+                    <line x1="12" y1="2" x2="12" y2="7"></line>
+                    <line x1="12" y1="17" x2="12" y2="22"></line>
+                    <line x1="2" y1="12" x2="7" y2="12"></line>
+                    <line x1="17" y1="12" x2="22" y2="12"></line>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="card-title">USB Connect (ADB Tunnel)</h2>
+                  <p class="card-desc">Tether pairing traffic over the USB cable for unreliable Wi-Fi networks</p>
+                </div>
+              </div>
+              <span id="cc-usb-tunnel-badge" class="badge badge-neutral">Tunnel Off</span>
+            </div>
+
+            <div class="studio-info-list glass-well">
+              <div class="info-row">
+                <span class="info-label">ADB</span>
+                <span id="cc-adb-status" class="badge badge-neutral">Not found</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">ADB Path</span>
+                <code id="cc-adb-path" class="info-value mono truncate">—</code>
+              </div>
+              <div class="info-row">
+                <span class="info-label">USB Devices</span>
+                <span id="cc-adb-devices" class="info-value mono">—</span>
+              </div>
+              <div class="info-row">
+                <span class="info-label">Message</span>
+                <span id="cc-adb-message" class="info-value muted">—</span>
+              </div>
+            </div>
+
+            <div class="card-actions between">
+              <span class="muted text-xs">Requires USB debugging enabled on the phone.</span>
+              <button type="button" id="cc-usb-toggle-btn" class="btn btn-primary btn-sm">
+                <span id="cc-usb-toggle-label">Enable ADB USB Tunnel</span>
+              </button>
+            </div>
+
+            <div class="cc-lan-block">
+              <div class="field-label">LAN IPs</div>
+              <div id="cc-lan-ips" class="cc-ip-grid"></div>
+            </div>
+
+            <div id="cc-usb-qr-wrap" class="cc-usb-qr hidden">
+              <div class="cc-qr-card glass-well">
+                <img id="cc-usb-qr-img" class="cc-qr-img" alt="CloudConnect USB tunnel QR code" src="assets/preview-cloudconnect-qr.png" />
+              </div>
+              <div class="cc-usb-qr-meta">
+                <div class="field-label">USB Loopback URL</div>
+                <div class="cc-copy-row">
+                  <code id="cc-usb-url" class="mono cc-pair-url truncate">—</code>
+                  <button type="button" id="cc-copy-usb-url-btn" class="btn btn-glass btn-xs">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <ol class="cc-steps">
+              <li><strong>Enable USB debugging</strong> on the phone (Developer options).</li>
+              <li><strong>Connect the USB cable</strong> between phone and this machine.</li>
+              <li><strong>Click Enable</strong> — then scan the USB QR above.</li>
+            </ol>
+          </article>
+
+          <!-- Paired Devices card -->
+          <article class="card glass-panel cc-devices-card">
+            <div class="card-header">
+              <h2 class="card-title">Paired Devices</h2>
+              <span id="cc-devices-count" class="badge badge-neutral">0 devices</span>
+            </div>
+            <div id="cc-devices-list" class="cc-device-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 4.5: VAULT (CLOUD STREAMING & LOCAL VAULT) -->
+      <section id="view-vault" class="view" aria-labelledby="page-title">
+        <div class="dashboard-hero-grid">
+          <article class="card card-hero glass-panel">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon card-icon-azure">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="card-title">Cloud Vault (Zero-Download)</h2>
+                  <p class="card-desc">Streams guides, renders, UI icons, and 3D assets directly from pCloud and MEGA.nz public links</p>
+                </div>
+              </div>
+              <span id="vault-status-badge" class="badge badge-neutral">0 files</span>
+            </div>
+
+            <div class="ws-url-box glass-well" style="margin-bottom:12px;">
+              <div class="ws-url-label">Add pCloud or MEGA.nz Public Share Link</div>
+              <div class="ws-url-row" style="gap:8px;">
+                <input type="url" id="vault-add-url-input" class="input" placeholder="https://e.pcloud.link/publink/show?code=... or https://mega.nz/file/...#..." />
+                <button type="button" id="vault-add-url-btn" class="btn btn-primary btn-sm">Add Link</button>
+                <button type="button" id="vault-refresh-btn" class="btn btn-glass btn-sm">Refresh Index</button>
+              </div>
+            </div>
+
+            <div id="vault-sources-list" class="studio-info-list glass-well" style="margin-bottom:12px;"></div>
+
+            <div class="ws-url-row" style="gap:8px;margin-bottom:10px;">
+              <input type="search" id="vault-search-input" class="input" placeholder="Search 40,000+ cloud files (e.g. stud, house, icon, map)..." />
+              <select id="vault-ext-select" class="input" style="max-width:120px;">
+                <option value="">All types</option>
+                <option value="md">.md</option>
+                <option value="png">.png</option>
+                <option value="jpg">.jpg</option>
+                <option value="svg">.svg</option>
+                <option value="glb">.glb</option>
+                <option value="luau">.luau</option>
+                <option value="py">.py</option>
+              </select>
+              <button type="button" id="vault-search-btn" class="btn btn-glass btn-sm">Search</button>
+            </div>
+            <div id="vault-search-results" class="split-list" style="max-height:260px;overflow-y:auto;"></div>
+          </article>
+
+          <article class="card glass-panel">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-icon card-icon-sky">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                </span>
+                <div class="min-w-0">
+                  <h2 class="card-title">Local Vault &amp; Saved Models</h2>
+                  <p class="card-desc">Reusable 3D specs, Luau scripts, plans, and project notes saved locally</p>
+                </div>
+              </div>
+              <button type="button" id="local-vault-refresh-btn" class="btn btn-glass btn-xs">Reload</button>
+            </div>
+            <div id="local-vault-list" class="split-list" style="max-height:420px;overflow-y:auto;"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SKILLS -->
+      <section id="view-skills" class="view view-split" aria-labelledby="page-title">
+        <aside class="split-sidebar card glass-panel">
+          <div class="split-sidebar-header">
+            <div class="search-box">
+              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="skills-search-input" class="input input-search" placeholder="Search skills..." />
+            </div>
+            <button type="button" id="skills-new-btn" class="btn btn-primary btn-sm full-width">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>New Skill</span>
+            </button>
+          </div>
+          <div id="skills-list" class="split-list"></div>
+        </aside>
+
+        <div class="split-main">
+          <div id="skills-empty-state" class="card glass-panel empty-panel">
+            <svg class="icon icon-lg muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            <h3>Select or create a skill</h3>
+            <p class="muted">View, edit, and save local .md skill files.</p>
+          </div>
+
+          <article id="skills-editor-card" class="card glass-panel skill-editor-card hidden">
+            <div class="skill-editor-header">
+              <div class="skill-filename-group">
+                <label for="skill-filename-input" class="field-label-inline">Filename</label>
+                <div class="skill-filename-row">
+                  <input type="text" id="skill-filename-input" class="input mono" placeholder="my-skill.md" />
+                  <span id="skill-dirty-dot" class="dirty-pill hidden">Unsaved</span>
+                </div>
+                <div id="skill-filepath" class="text-xs mono muted truncate"></div>
+              </div>
+
+              <div class="segmented-control" role="tablist">
+                <button type="button" id="skill-tab-edit" class="seg-btn active" data-skill-mode="edit">Edit</button>
+                <button type="button" id="skill-tab-preview" class="seg-btn" data-skill-mode="preview">Preview</button>
+              </div>
+            </div>
+
+            <div id="skill-edit-pane" class="skill-pane">
+              <textarea id="skill-content-editor" class="code-textarea skill-textarea mono" spellcheck="false" placeholder="# Skill Title"></textarea>
+            </div>
+
+            <div id="skill-preview-pane" class="skill-pane markdown-preview hidden"></div>
+
+            <div class="card-actions between">
+              <div class="text-xs muted mono" id="skill-stats">0 B</div>
+              <div class="action-group">
+                <button type="button" id="skill-delete-btn" class="btn btn-danger-ghost btn-sm">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path></svg>
+                  <span>Delete</span>
+                </button>
+                <button type="button" id="skill-save-btn" class="btn btn-primary btn-sm">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                  <span>Save</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 6: LIVE LOGS -->
+      <section id="view-logs" class="view view-logs" aria-labelledby="page-title">
+        <div class="view-toolbar">
+          <div class="toolbar-left">
+            <div class="segmented-control" id="log-level-filter" role="group" aria-label="Log level filter">
+              <button type="button" class="seg-btn active" data-level="ALL">All</button>
+              <button type="button" class="seg-btn" data-level="INFO">INFO</button>
+              <button type="button" class="seg-btn" data-level="WARN">WARN</button>
+              <button type="button" class="seg-btn" data-level="ERROR">ERROR</button>
+            </div>
+            <div class="search-box">
+              <svg class="icon icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="search" id="logs-search-input" class="input input-search" placeholder="Filter logs..." />
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" id="logs-new-chip" class="btn btn-glass btn-xs logs-new-chip hidden">
+              <span id="logs-new-count">0 new</span>
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+              </svg>
+            </button>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="logs-autoscroll" checked />
+              <span>Auto-scroll</span>
+            </label>
+            <button type="button" id="logs-copy-btn" class="btn btn-glass btn-sm">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>Copy</span>
+            </button>
+            <button type="button" id="logs-clear-btn" class="btn btn-danger-ghost btn-sm">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card glass-panel log-terminal-card">
+          <div id="logs-stream" class="log-stream mono" role="log" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: AI CHAT & PROVIDERS (v1.1 — full chat experience) -->
+      <section id="view-api" class="view" aria-labelledby="page-title">
+        <div class="chat-layout">
+          <!-- Chat sidebar: conversations + provider picker + key entry -->
+          <aside class="chat-sidebar glass-panel" aria-label="AI Chat sidebar">
+            <div class="chat-sidebar-head">
+              <button type="button" id="chat-new-btn" class="btn btn-primary chat-new-btn">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>New Chat</span>
+              </button>
+              <button type="button" id="chat-sidebar-toggle" class="icon-circle-btn chat-sidebar-toggle" aria-label="Toggle chat list" title="Toggle chats &amp; provider panel">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              </button>
+            </div>
+
+            <div class="chat-sidebar-scroll" id="chat-sidebar-scroll">
+              <div class="chat-sidebar-section">
+                <div class="chat-sidebar-label">Chats</div>
+                <div id="chat-history" class="chat-history" role="list"></div>
+              </div>
+
+              <div class="chat-sidebar-section">
+                <div class="chat-sidebar-label">Provider</div>
+                <div id="chat-provider-list" class="chat-provider-list" role="radiogroup" aria-label="AI provider"></div>
+                <div id="chat-provider-config" class="chat-provider-config" aria-live="polite"></div>
+              </div>
+
+              <div class="chat-sidebar-section">
+                <button type="button" id="chat-sys-toggle" class="chat-sys-toggle" aria-expanded="false">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>
+                  <span>System prompt</span>
+                  <svg class="icon icon-sm chat-sys-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div id="chat-sys-wrap" class="chat-sys-wrap hidden">
+                  <textarea id="chat-system-prompt" class="input mono" rows="3" placeholder="Optional system prompt — e.g. You are a senior Roblox Luau engineer…" spellcheck="false"></textarea>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Chat main column -->
+          <div class="chat-main glass-panel">
+            <div class="chat-head">
+              <div class="chat-head-info">
+                <span class="chat-provider-dot" id="chat-provider-dot" aria-hidden="true"></span>
+                <span class="chat-head-title" id="chat-title">New chat</span>
+                <span class="chat-model-badge" id="chat-model-badge">demo-assistant</span>
+              </div>
+              <div class="chat-head-actions">
+                <button type="button" id="chat-copy-btn" class="btn btn-glass btn-xs" title="Copy full conversation">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>Copy chat</span>
+                </button>
+                <button type="button" id="chat-clear-btn" class="btn btn-glass btn-xs" title="Clear messages in this chat">
+                  <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  <span>Clear</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Chat messages"></div>
+
+            <div id="chat-empty" class="chat-empty">
+              <div class="chat-empty-card glass-panel">
+                <div class="chat-empty-badge" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path></svg>
+                </div>
+                <h3 class="chat-empty-title">Chat with your AI</h3>
+                <p class="chat-empty-desc" id="chat-empty-desc">Pick a provider in the sidebar, paste your API key, and start chatting. The offline Demo Assistant works instantly — no key, no network.</p>
+                <div class="chat-suggestions">
+                  <button type="button" class="chat-suggest-chip" data-chat-suggest="Write a Luau script that makes a part slowly change color and spin.">Write a Luau spin &amp; color script</button>
+                  <button type="button" class="chat-suggest-chip" data-chat-suggest="Explain how CloudCode bridges AI to Roblox Studio.">How does the AI ↔ Studio bridge work?</button>
+                  <button type="button" class="chat-suggest-chip" data-chat-suggest="Give me a checklist for optimizing a Roblox map's performance.">Roblox map optimization checklist</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- main pill above the chat — Cloud Chat vs Cloud Agent (full computer) -->
+            <div class="chat-mode-pill" id="chat-mode-pill" role="tablist" aria-label="Chat mode">
+              <div class="chat-mode-thumb" id="chat-mode-thumb" aria-hidden="true"></div>
+              <button type="button" id="chat-mode-cloud" class="chat-mode-btn active" data-chat-mode="cloud" role="tab" aria-selected="true" title="AI chat with Roblox Studio tools only">
+                <span class="chat-mode-glyph" aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1-8.9 7 7 0 1 0-13.6 2.1A4 4 0 0 0 5 19z"></path></svg></span>
+                <span>Cloud Chat</span>
+              </button>
+              <button type="button" id="chat-mode-agent" class="chat-mode-btn" data-chat-mode="agent" role="tab" aria-selected="false" title="Cloud Agent — the AI gets FULL computer access: run commands, screen record, file ops">
+                <span class="chat-mode-glyph" aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7z"></path></svg></span>
+                <span>Cloud Agent</span>
+              </button>
+              <span class="chat-mode-note" id="chat-mode-note">Roblox Studio tools</span>
+            </div>
+
+            <div class="chat-inputbar">
+              <div class="chat-input-wrap">
+                <textarea id="chat-input" class="chat-input" rows="1" placeholder="Message the assistant…   (Enter to send · Shift+Enter for a new line)" aria-label="Chat message"></textarea>
+              </div>
+              <button type="button" id="chat-send-btn" class="btn btn-primary chat-send-btn" aria-label="Send message" title="Send (Enter)">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <span>Send</span>
+              </button>
+              <button type="button" id="chat-stop-btn" class="btn chat-stop-btn hidden" aria-label="Stop generating" title="Stop generating">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>
+                <span>Stop</span>
+              </button>
+            </div>
+            <div class="chat-meta" id="chat-meta">Offline demo assistant · no key required</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: SETTINGS -->
+      <section id="view-settings" class="view" aria-labelledby="page-title">
+        <form id="settings-form" class="settings-layout" novalidate>
+          <!-- Settings section jump-bar: every settings card is one click away -->
+          <nav id="settings-section-nav" class="settings-section-nav" aria-label="Settings sections">
+            <button type="button" class="settings-section-chip active" data-settings-section="s-sec-appearance">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="0.5" fill="currentColor"></circle><circle cx="17.5" cy="10.5" r="0.5" fill="currentColor"></circle><circle cx="8.5" cy="7.5" r="0.5" fill="currentColor"></circle><circle cx="6.5" cy="12.5" r="0.5" fill="currentColor"></circle><path d="M12 2c5.5 0 10 3.5 10 8s-2 6-4 6h-2.5a2 2 0 0 0-1.4 3.4c.6.6.6 1.6-.2 2-1 .4-2.3.6-3.9.6C6.5 22 2 17.5 2 12S6.5 2 12 2z"></path></svg>
+              <span>Appearance</span>
+            </button>
+            <button type="button" class="settings-section-chip" data-settings-section="s-sec-accents">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+              <span>Accents</span>
+            </button>
+            <button type="button" class="settings-section-chip" data-settings-section="s-sec-glass">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"></path></svg>
+              <span>Glass</span>
+            </button>
+            <button type="button" class="settings-section-chip" data-settings-section="s-sec-effects">
+              <span class="chip-dot"></span>
+              <span class="chip-label">Performance</span>
+            </button>
+            <button type="button" class="settings-section-chip" data-settings-section="s-sec-typography">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+              <span>Fonts</span>
+            </button>
+            <button type="button" class="settings-section-chip" data-settings-section="s-sec-wallpapers">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="2.5"></rect><path d="M2 16l5-4 4 3 5-5 6 6"></path><circle cx="8.5" cy="8" r="1.4"></circle></svg>
+              <span>Wallpapers</span>
+            </button>
+            <button type="button" class="settings-section-chip" data-settings-section="s-sec-network">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14 0"></path><path d="M8.5 16.5a6 6 0 0 1 7 0"></path><circle cx="12" cy="20" r="1" fill="currentColor"></circle></svg>
+              <span>Network</span>
+            </button>
+            <button type="button" class="settings-section-chip" data-settings-section="s-sec-studio">
+              <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <span>Studio</span>
+            </button>
+          </nav>
+          <!-- Appearance & Themes Gallery -->
+          <article class="card glass-panel" id="s-sec-appearance">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Appearance &amp; Themes</h2>
+                <p class="card-desc">Choose between macOS 26 Liquid Glass, Cloud Sky Light, Obsidian Slate, Midnight OLED, Midnight Ink, or the festive Xmas edition</p>
+              </div>
+              <span class="badge badge-sky" id="settings-active-theme-badge">Liquid Glass</span>
+            </div>
+
+            <div class="theme-gallery" role="radiogroup" aria-label="Application Themes">
+              <!-- Theme 1: Liquid Glass (Default) -->
+              <button type="button" class="theme-card active" data-theme-pick="liquid-glass" role="radio" aria-checked="true">
+                <div class="theme-preview-canvas preview-liquid-glass" aria-hidden="true">
+                  <span class="tp-orb tp-orb-a"></span>
+                  <span class="tp-orb tp-orb-b"></span>
+                  <div class="tp-layout">
+                    <div class="tp-topbar">
+                      <span class="tp-dot"></span>
+                      <span class="tp-nav-pill"></span>
+                      <span class="tp-dot-sm"></span>
+                    </div>
+                    <div class="tp-bento">
+                      <div class="tp-card"></div>
+                      <div class="tp-card"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Liquid Glass</span>
+                    <span class="theme-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="theme-card-desc">macOS 26 neutral frosted crystal</span>
+                </div>
+              </button>
+
+              <!-- Theme 2: Cloud Sky Light -->
+              <button type="button" class="theme-card" data-theme-pick="cloud-sky" role="radio" aria-checked="false">
+                <div class="theme-preview-canvas preview-cloud-sky" aria-hidden="true">
+                  <span class="tp-orb tp-orb-a"></span>
+                  <span class="tp-orb tp-orb-b"></span>
+                  <div class="tp-layout">
+                    <div class="tp-topbar">
+                      <span class="tp-dot"></span>
+                      <span class="tp-nav-pill"></span>
+                      <span class="tp-dot-sm"></span>
+                    </div>
+                    <div class="tp-bento">
+                      <div class="tp-card"></div>
+                      <div class="tp-card"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Cloud Sky Light</span>
+                    <span class="theme-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="theme-card-desc">Bright frosted glass &amp; sky mist</span>
+                </div>
+              </button>
+
+              <!-- Theme 3: Obsidian Slate -->
+              <button type="button" class="theme-card" data-theme-pick="cloud-dark" role="radio" aria-checked="false">
+                <div class="theme-preview-canvas preview-cloud-dark" aria-hidden="true">
+                  <span class="tp-orb tp-orb-a"></span>
+                  <div class="tp-layout">
+                    <div class="tp-topbar">
+                      <span class="tp-dot"></span>
+                      <span class="tp-nav-pill"></span>
+                      <span class="tp-dot-sm"></span>
+                    </div>
+                    <div class="tp-bento">
+                      <div class="tp-card"></div>
+                      <div class="tp-card"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Obsidian Slate</span>
+                    <span class="theme-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="theme-card-desc">Matte dark studio slate</span>
+                </div>
+              </button>
+
+              <!-- Theme 4: Midnight OLED -->
+              <button type="button" class="theme-card" data-theme-pick="midnight-oled" role="radio" aria-checked="false">
+                <div class="theme-preview-canvas preview-midnight-oled" aria-hidden="true">
+                  <div class="tp-layout">
+                    <div class="tp-topbar">
+                      <span class="tp-dot"></span>
+                      <span class="tp-nav-pill"></span>
+                      <span class="tp-dot-sm"></span>
+                    </div>
+                    <div class="tp-bento">
+                      <div class="tp-card"></div>
+                      <div class="tp-card"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Midnight OLED</span>
+                    <span class="theme-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="theme-card-desc">Deep black &amp; ice-blue hairlines</span>
+                </div>
+              </button>
+
+              <!-- Theme 4.5: Midnight Ink -->
+              <button type="button" class="theme-card" data-theme-pick="midnight-ink" role="radio" aria-checked="false">
+                <div class="theme-preview-canvas preview-midnight-ink" aria-hidden="true">
+                  <div class="tp-layout">
+                    <div class="tp-topbar">
+                      <span class="tp-dot"></span>
+                      <span class="tp-nav-pill"></span>
+                      <span class="tp-dot-sm"></span>
+                    </div>
+                    <div class="tp-bento">
+                      <div class="tp-card"></div>
+                      <div class="tp-card"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Midnight Ink</span>
+                    <span class="theme-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="theme-card-desc">Pure black ink, zero color tints</span>
+                </div>
+              </button>
+
+              <!-- Theme 5: Xmas -->
+              <button type="button" class="theme-card" data-theme-pick="xmas" role="radio" aria-checked="false">
+                <div class="theme-preview-canvas preview-xmas" aria-hidden="true">
+                  <span class="tp-orb tp-orb-a"></span>
+                  <span class="tp-orb tp-orb-b"></span>
+                  <div class="tp-layout">
+                    <div class="tp-topbar">
+                      <span class="tp-dot"></span>
+                      <span class="tp-nav-pill"></span>
+                      <span class="tp-dot-sm"></span>
+                    </div>
+                    <div class="tp-bento">
+                      <div class="tp-card"></div>
+                      <div class="tp-card"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Xmas</span>
+                    <span class="theme-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="theme-card-desc">Pine, crimson &amp; gold with falling snow</span>
+                </div>
+              </button>
+
+              <!-- Theme 7: Sakura Bloom -->
+              <button type="button" class="theme-card" data-theme-pick="sakura" role="radio" aria-checked="false">
+                <div class="theme-preview-canvas preview-sakura" aria-hidden="true">
+                  <span class="tp-orb tp-orb-a"></span>
+                  <span class="tp-orb tp-orb-b"></span>
+                  <div class="tp-layout">
+                    <div class="tp-topbar"><span class="tp-dot"></span><span class="tp-nav-pill"></span><span class="tp-dot-sm"></span></div>
+                    <div class="tp-bento"><div class="tp-card"></div><div class="tp-card"></div></div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Sakura Bloom</span>
+                    <span class="theme-card-check" aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                  </div>
+                  <span class="theme-card-desc">Cherry blossom pink &amp; plum twilight glass</span>
+                </div>
+              </button>
+
+              <!-- Theme 8: Cyber Neon -->
+              <button type="button" class="theme-card" data-theme-pick="cyber-neon" role="radio" aria-checked="false">
+                <div class="theme-preview-canvas preview-cyber-neon" aria-hidden="true">
+                  <span class="tp-orb tp-orb-a"></span>
+                  <span class="tp-orb tp-orb-b"></span>
+                  <div class="tp-layout">
+                    <div class="tp-topbar"><span class="tp-dot"></span><span class="tp-nav-pill"></span><span class="tp-dot-sm"></span></div>
+                    <div class="tp-bento"><div class="tp-card"></div><div class="tp-card"></div></div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Cyber Neon</span>
+                    <span class="theme-card-check" aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                  </div>
+                  <span class="theme-card-desc">Electric cyan &amp; magenta midnight glass</span>
+                </div>
+              </button>
+
+              <!-- Theme 9: Emerald Forest -->
+              <button type="button" class="theme-card" data-theme-pick="emerald-forest" role="radio" aria-checked="false">
+                <div class="theme-preview-canvas preview-emerald-forest" aria-hidden="true">
+                  <span class="tp-orb tp-orb-a"></span>
+                  <span class="tp-orb tp-orb-b"></span>
+                  <div class="tp-layout">
+                    <div class="tp-topbar"><span class="tp-dot"></span><span class="tp-nav-pill"></span><span class="tp-dot-sm"></span></div>
+                    <div class="tp-bento"><div class="tp-card"></div><div class="tp-card"></div></div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Emerald Forest</span>
+                    <span class="theme-card-check" aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                  </div>
+                  <span class="theme-card-desc">Deep pine &amp; jade frosted glass</span>
+                </div>
+              </button>
+
+              <!-- Theme 10: Sunset Amber -->
+              <button type="button" class="theme-card" data-theme-pick="sunset-amber" role="radio" aria-checked="false">
+                <div class="theme-preview-canvas preview-sunset-amber" aria-hidden="true">
+                  <span class="tp-orb tp-orb-a"></span>
+                  <span class="tp-orb tp-orb-b"></span>
+                  <div class="tp-layout">
+                    <div class="tp-topbar"><span class="tp-dot"></span><span class="tp-nav-pill"></span><span class="tp-dot-sm"></span></div>
+                    <div class="tp-bento"><div class="tp-card"></div><div class="tp-card"></div></div>
+                  </div>
+                </div>
+                <div class="theme-card-meta">
+                  <div class="theme-card-top">
+                    <span class="theme-card-title">Sunset Amber</span>
+                    <span class="theme-card-check" aria-hidden="true"><svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                  </div>
+                  <span class="theme-card-desc">Warm coral, burnt orange &amp; gold glass</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Snowfall toggle (visible only while the Xmas theme is active) -->
+            <div class="toggle-row glass-well xmas-snow-toggle hidden" id="xmas-snow-toggle-row">
+              <div>
+                <div class="toggle-title">Snowfall</div>
+                <div class="field-hint">Canvas-driven soft snowflakes over the 3 CSS drift layers.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="set-xmas-snow" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </article>
+
+          <!-- Accent Colors (3 slots) -->
+          <article class="card glass-panel" id="s-sec-accents">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Accent Colors</h2>
+                <p class="card-desc">Three accent slots recolor buttons, links, focus rings, gradients, and highlights across the whole app</p>
+              </div>
+              <span class="badge badge-sky" id="accent-active-badge">Theme Default</span>
+            </div>
+
+            <div class="accent-section">
+              <div class="accent-presets" id="accent-presets" role="group" aria-label="Accent presets">
+                <button type="button" class="accent-preset-chip active" data-accent-preset="">Theme Default</button>
+                <button type="button" class="accent-preset-chip" data-accent-preset="aurora" title="#34d399 / #2dd4bf / #f2c14e">
+                  <span class="accent-preset-dots"><span style="background:#34d399"></span><span style="background:#2dd4bf"></span><span style="background:#f2c14e"></span></span>
+                  <span>Aurora</span>
+                </button>
+                <button type="button" class="accent-preset-chip" data-accent-preset="sunset" title="#f43f5e / #fb923c / #f2c14e">
+                  <span class="accent-preset-dots"><span style="background:#f43f5e"></span><span style="background:#fb923c"></span><span style="background:#f2c14e"></span></span>
+                  <span>Sunset</span>
+                </button>
+                <button type="button" class="accent-preset-chip" data-accent-preset="candy" title="#f472b6 / #a78bfa / #2dd4bf">
+                  <span class="accent-preset-dots"><span style="background:#f472b6"></span><span style="background:#a78bfa"></span><span style="background:#2dd4bf"></span></span>
+                  <span>Candy</span>
+                </button>
+                <button type="button" class="accent-preset-chip" data-accent-preset="ember" title="#e0443e / #f2c14e / #f43f5e">
+                  <span class="accent-preset-dots"><span style="background:#e0443e"></span><span style="background:#f2c14e"></span><span style="background:#f43f5e"></span></span>
+                  <span>Ember</span>
+                </button>
+                <button type="button" class="accent-preset-chip" data-accent-preset="lagoon" title="#2dd4bf / #34d399 / #a3e635">
+                  <span class="accent-preset-dots"><span style="background:#2dd4bf"></span><span style="background:#34d399"></span><span style="background:#a3e635"></span></span>
+                  <span>Lagoon</span>
+                </button>
+                <button type="button" class="accent-preset-chip" data-accent-preset="vapor" title="#a78bfa / #f472b6 / #60a5fa">
+                  <span class="accent-preset-dots"><span style="background:#a78bfa"></span><span style="background:#f472b6"></span><span style="background:#60a5fa"></span></span>
+                  <span>Vapor</span>
+                </button>
+                <button type="button" class="accent-preset-chip" data-accent-preset="mono" title="#ffffff / #a1a1a6 / #71717a">
+                  <span class="accent-preset-dots"><span style="background:#ffffff"></span><span style="background:#a1a1a6"></span><span style="background:#71717a"></span></span>
+                  <span>Mono</span>
+                </button>
+              </div>
+
+              <div class="accent-slots">
+                <div class="accent-slot">
+                  <label for="accent-slot-1" class="field-label">Accent 1 (Primary)</label>
+                  <div class="accent-slot-row">
+                    <input type="color" id="accent-slot-1" class="accent-color-input" value="#0a84ff" aria-label="Accent 1 primary color" />
+                    <input type="text" id="accent-slot-1-hex" class="input mono accent-hex-input" placeholder="#rrggbb or blank" spellcheck="false" />
+                  </div>
+                </div>
+                <div class="accent-slot">
+                  <label for="accent-slot-2" class="field-label">Accent 2 (Secondary)</label>
+                  <div class="accent-slot-row">
+                    <input type="color" id="accent-slot-2" class="accent-color-input" value="#60a5fa" aria-label="Accent 2 secondary color" />
+                    <input type="text" id="accent-slot-2-hex" class="input mono accent-hex-input" placeholder="#rrggbb or blank" spellcheck="false" />
+                  </div>
+                </div>
+                <div class="accent-slot">
+                  <label for="accent-slot-3" class="field-label">Accent 3 (Tertiary)</label>
+                  <div class="accent-slot-row">
+                    <input type="color" id="accent-slot-3" class="accent-color-input" value="#34d399" aria-label="Accent 3 tertiary color" />
+                    <input type="text" id="accent-slot-3-hex" class="input mono accent-hex-input" placeholder="#rrggbb or blank" spellcheck="false" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="accent-custom-row">
+                <span class="field-hint">Leave a slot empty to fall back to the theme default for that slot. Presets fill all three slots.</span>
+                <button type="button" id="accent-apply-btn" class="btn btn-primary accent-preview-btn">Apply Accents</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Liquid Glass Material -->
+          <article class="card glass-panel" id="s-sec-glass">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Liquid Glass Material</h2>
+                <p class="card-desc">Choose the optical finish of every glass surface — the clear mode bends light behind the glass without duplicating text</p>
+              </div>
+              <span class="badge badge-sky" id="glass-mode-badge">Frosted</span>
+            </div>
+
+            <div class="glass-mode-grid" id="glass-mode-grid" role="radiogroup" aria-label="Liquid Glass Material">
+              <button type="button" class="glass-mode-card gm-clear" data-glass-pick="clear" role="radio" aria-checked="false">
+                <div class="glass-mode-preview gm-clear" aria-hidden="true">
+                  <div class="gm-stripes"></div>
+                  <div class="gm-chip"></div>
+                </div>
+                <div class="glass-mode-meta">
+                  <span class="glass-mode-name">Clear Liquid</span>
+                  <span class="glass-mode-desc">Optical refraction warp with minimal haze</span>
+                </div>
+              </button>
+              <button type="button" class="glass-mode-card gm-frosted active" data-glass-pick="frosted" role="radio" aria-checked="true">
+                <div class="glass-mode-preview gm-frosted" aria-hidden="true">
+                  <div class="gm-stripes"></div>
+                  <div class="gm-chip"></div>
+                </div>
+                <div class="glass-mode-meta">
+                  <span class="glass-mode-name">Frosted</span>
+                  <span class="glass-mode-desc">Classic deep frosted blur (theme default)</span>
+                </div>
+              </button>
+              <button type="button" class="glass-mode-card gm-pearl" data-glass-pick="pearl" role="radio" aria-checked="false">
+                <div class="glass-mode-preview gm-pearl" aria-hidden="true">
+                  <div class="gm-stripes"></div>
+                  <div class="gm-chip"></div>
+                </div>
+                <div class="glass-mode-meta">
+                  <span class="glass-mode-name">Pearl Sheen</span>
+                  <span class="glass-mode-desc">Milky diffusion with a soft specular crown</span>
+                </div>
+              </button>
+              <button type="button" class="glass-mode-card gm-reflective" data-glass-pick="reflective" role="radio" aria-checked="false">
+                <div class="glass-mode-preview gm-reflective" aria-hidden="true">
+                  <div class="gm-stripes"></div>
+                  <div class="gm-chip"></div>
+                </div>
+                <div class="glass-mode-meta">
+                  <span class="glass-mode-name">Reflective</span>
+                  <span class="glass-mode-desc">Polished chrome with metallic streaks</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Clear Glass Tint — strips all color from every glass surface -->
+            <div class="toggle-row glass-well" id="glass-tint-toggle-row">
+              <div>
+                <div class="toggle-title">Clear Glass Tint</div>
+                <div class="field-hint">Change all liquid glass colour to clear — pure crystal tinting across every material, while each finish keeps its optical character.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="set-glass-tint" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </article>
+
+          <!-- v1.4: Performance, Potato Mode & Motion Blur -->
+          <article class="card glass-panel" id="s-sec-effects">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Performance &amp; Motion</h2>
+                <p class="card-desc">Control RAM/GPU usage with Potato Mode or adjust lightweight tab-switch motion blur.</p>
+              </div>
+              <span class="badge badge-sky" id="potato-mode-badge">Standard</span>
+            </div>
+
+            <div class="toggle-row glass-well" id="potato-mode-toggle-row" style="margin-bottom: 14px;">
+              <div>
+                <div class="toggle-title">Potato Mode (Low RAM / High Performance)</div>
+                <div class="field-hint">Drastically lowers RAM and GPU usage by turning off glass blur, animations, wallpapers, and idle 3D buffers — trades visual polish for maximum speed.</div>
+                <div class="field-hint mono" id="potato-hw-summary" style="margin-top: 4px; opacity: 0.8;">Hardware: checking...</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="set-potato-mode" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <div class="toggle-title">Motion Blur on Tab Switch</div>
+                <div class="field-hint">The incoming tab streaks in from its travel direction with a short directional blur — like a camera pan. Automatically disabled while Potato Mode or system reduced-motion is active.</div>
+              </div>
+              <div class="segmented-control" id="motion-blur-control" role="radiogroup" aria-label="Motion blur strength">
+                <button type="button" class="seg-btn" data-mb-pick="off" role="radio" aria-checked="false">Off</button>
+                <button type="button" class="seg-btn active" data-mb-pick="subtle" role="radio" aria-checked="true">Subtle</button>
+                <button type="button" class="seg-btn" data-mb-pick="full" role="radio" aria-checked="false">Full</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Typography & Font — interface font family + auto UI scaling -->
+          <article class="card glass-panel" id="s-sec-typography">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Typography &amp; Font</h2>
+                <p class="card-desc">Change the interface font — the UI auto-resizes itself to keep every control aligned for the chosen typeface</p>
+              </div>
+              <span class="badge badge-sky" id="font-active-badge">System UI</span>
+            </div>
+
+            <div class="font-family-grid" id="font-family-grid" role="radiogroup" aria-label="Interface Font">
+              <!-- cards built by buildFontFamilyGrid() in app.js — each renders
+                   its name & sample in the actual typeface it selects -->
+            </div>
+
+            <div class="ui-size-row glass-well">
+              <div class="ui-size-head">
+                <div>
+                  <div class="toggle-title">UI Size</div>
+                  <div class="field-hint">Fine-tune the overall scale — each font's automatic compensation is applied on top of this</div>
+                </div>
+                <span class="mono ui-size-value" id="ui-size-value">100%</span>
+              </div>
+              <input type="range" id="set-ui-size" class="ui-size-slider" min="0.9" max="1.15" step="0.01" value="1" aria-label="UI size scale" />
+            </div>
+          </article>
+
+          <!-- Backgrounds & Wallpapers -->
+          <article class="card glass-panel" id="s-sec-wallpapers">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Backgrounds &amp; Wallpapers</h2>
+                <p class="card-desc">Atmospheric image backdrops behind the liquid glass — or keep the theme's gradient canvas</p>
+              </div>
+              <span class="badge badge-sky" id="wallpaper-active-badge">Theme Default</span>
+            </div>
+
+            <div class="wallpaper-gallery" id="wallpaper-gallery" role="radiogroup" aria-label="Background Wallpapers">
+              <button type="button" class="wallpaper-card active" data-wallpaper-pick="theme" role="radio" aria-checked="true">
+                <div class="wallpaper-preview wp-preview-theme" aria-hidden="true">
+                  <span class="wp-orb-a"></span>
+                  <span class="wp-orb-b"></span>
+                </div>
+                <div class="wallpaper-card-meta">
+                  <div class="wallpaper-card-top">
+                    <span class="wallpaper-card-title">Theme Default</span>
+                    <span class="wallpaper-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="wallpaper-card-desc">Current theme gradient canvas</span>
+                </div>
+              </button>
+
+              <button type="button" class="wallpaper-card" data-wallpaper-pick="twilight" role="radio" aria-checked="false">
+                <div class="wallpaper-preview" aria-hidden="true">
+                  <img class="wallpaper-preview-img" src="assets/backgrounds/bg-twilight.jpg" alt="" loading="lazy" />
+                  <div class="wp-scrim"></div>
+                </div>
+                <div class="wallpaper-card-meta">
+                  <div class="wallpaper-card-top">
+                    <span class="wallpaper-card-title">Twilight Clouds</span>
+                    <span class="wallpaper-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="wallpaper-card-desc">Moody dusk cloud sea</span>
+                </div>
+              </button>
+
+              <button type="button" class="wallpaper-card" data-wallpaper-pick="aurora" role="radio" aria-checked="false">
+                <div class="wallpaper-preview" aria-hidden="true">
+                  <img class="wallpaper-preview-img" src="assets/backgrounds/bg-aurora.jpg" alt="" loading="lazy" />
+                  <div class="wp-scrim"></div>
+                </div>
+                <div class="wallpaper-card-meta">
+                  <div class="wallpaper-card-top">
+                    <span class="wallpaper-card-title">Aurora Flow</span>
+                    <span class="wallpaper-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="wallpaper-card-desc">Emerald ribbons over pines</span>
+                </div>
+              </button>
+
+              <button type="button" class="wallpaper-card" data-wallpaper-pick="mist" role="radio" aria-checked="false">
+                <div class="wallpaper-preview" aria-hidden="true">
+                  <img class="wallpaper-preview-img" src="assets/backgrounds/bg-mist.jpg" alt="" loading="lazy" />
+                  <div class="wp-scrim"></div>
+                </div>
+                <div class="wallpaper-card-meta">
+                  <div class="wallpaper-card-top">
+                    <span class="wallpaper-card-title">Mountain Mist</span>
+                    <span class="wallpaper-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="wallpaper-card-desc">Layered ridges at dawn</span>
+                </div>
+              </button>
+
+              <button type="button" class="wallpaper-card" data-wallpaper-pick="nebula" role="radio" aria-checked="false">
+                <div class="wallpaper-preview" aria-hidden="true">
+                  <img class="wallpaper-preview-img" src="assets/backgrounds/bg-nebula.jpg" alt="" loading="lazy" />
+                  <div class="wp-scrim"></div>
+                </div>
+                <div class="wallpaper-card-meta">
+                  <div class="wallpaper-card-top">
+                    <span class="wallpaper-card-title">Nebula Drift</span>
+                    <span class="wallpaper-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="wallpaper-card-desc">Deep-space violet veil</span>
+                </div>
+              </button>
+
+              <button type="button" class="wallpaper-card" data-wallpaper-pick="dune" role="radio" aria-checked="false">
+                <div class="wallpaper-preview" aria-hidden="true">
+                  <img class="wallpaper-preview-img" src="assets/backgrounds/bg-dune.jpg" alt="" loading="lazy" />
+                  <div class="wp-scrim"></div>
+                </div>
+                <div class="wallpaper-card-meta">
+                  <div class="wallpaper-card-top">
+                    <span class="wallpaper-card-title">Golden Dune</span>
+                    <span class="wallpaper-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="wallpaper-card-desc">Warm champagne sand curves</span>
+                </div>
+              </button>
+
+              <button type="button" class="wallpaper-card" data-wallpaper-pick="tidal" role="radio" aria-checked="false">
+                <div class="wallpaper-preview" aria-hidden="true">
+                  <img class="wallpaper-preview-img" src="assets/backgrounds/bg-tidal.jpg" alt="" loading="lazy" />
+                  <div class="wp-scrim"></div>
+                </div>
+                <div class="wallpaper-card-meta">
+                  <div class="wallpaper-card-top">
+                    <span class="wallpaper-card-title">Tidal Deep</span>
+                    <span class="wallpaper-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="wallpaper-card-desc">Teal light-ray abyss</span>
+                </div>
+              </button>
+
+              <button type="button" class="wallpaper-card" data-wallpaper-pick="frost" role="radio" aria-checked="false">
+                <div class="wallpaper-preview" aria-hidden="true">
+                  <img class="wallpaper-preview-img" src="assets/backgrounds/bg-frost.jpg" alt="" loading="lazy" />
+                  <div class="wp-scrim"></div>
+                </div>
+                <div class="wallpaper-card-meta">
+                  <div class="wallpaper-card-top">
+                    <span class="wallpaper-card-title">Frost Bloom</span>
+                    <span class="wallpaper-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="wallpaper-card-desc">Pale ice crystal ferns</span>
+                </div>
+              </button>
+
+              <button type="button" class="wallpaper-card" data-wallpaper-pick="silk" role="radio" aria-checked="false">
+                <div class="wallpaper-preview" aria-hidden="true">
+                  <img class="wallpaper-preview-img" src="assets/backgrounds/bg-silk.jpg" alt="" loading="lazy" />
+                  <div class="wp-scrim"></div>
+                </div>
+                <div class="wallpaper-card-meta">
+                  <div class="wallpaper-card-top">
+                    <span class="wallpaper-card-title">Silk Dusk</span>
+                    <span class="wallpaper-card-check" aria-hidden="true">
+                      <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    </span>
+                  </div>
+                  <span class="wallpaper-card-desc">Champagne silk waves</span>
+                </div>
+              </button>
+            </div>
+          </article>
+
+          <!-- Bridge & Network -->
+          <article class="card glass-panel" id="s-sec-network">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Bridge &amp; Network</h2>
+                <p class="card-desc">Local WebSocket server bind host and port</p>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="set-host" class="field-label">Host</label>
+                <input type="text" id="set-host" class="input mono" placeholder="127.0.0.1" />
+                <span class="field-hint">127.0.0.1 is recommended for local security.</span>
+              </div>
+
+              <div class="form-field">
+                <label for="set-port" class="field-label">Bridge Port</label>
+                <div class="input-with-chips">
+                  <input type="number" id="set-port" class="input mono" min="1024" max="65535" placeholder="17615" />
+                  <div class="port-presets">
+                    <button type="button" class="chip-btn" data-port-preset="17615">17615 <span class="muted">(Default)</span></button>
+                    <button type="button" class="chip-btn" data-port-preset="17613">17613 <span class="muted">(Extension)</span></button>
+                  </div>
+                </div>
+                <span class="field-hint">Default: 17615. Port 17613 matches the browser extension directly.</span>
+              </div>
+            </div>
+
+            <div class="toggle-row glass-well">
+              <div>
+                <div class="toggle-title">Auto-start Bridge</div>
+                <div class="field-hint">Automatically start the WebSocket bridge when CloudCode launches.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="set-autostart" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row glass-well">
+              <div>
+                <div class="toggle-title">Enable CloudConnect</div>
+                <div class="field-hint">Pair phones with QR codes or the ADB USB tunnel for remote Claude sessions.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="set-cloudconnect" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="form-field">
+              <label for="set-cloudconnect-port" class="field-label">CloudConnect Port</label>
+              <input type="number" id="set-cloudconnect-port" class="input mono" min="1024" max="65535" placeholder="17616" />
+              <span class="field-hint">Default: 17616. HTTP port for QR pairing, USB tunnel, and remote prompts.</span>
+            </div>
+          </article>
+
+          <!-- Roblox Studio & Skills Paths -->
+          <article class="card glass-panel" id="s-sec-studio">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Roblox Studio &amp; Skills Paths</h2>
+                <p class="card-desc">Executable override and local Markdown skills directory</p>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-field">
+                <label for="set-skills-dir" class="field-label">Skills Directory</label>
+                <input type="text" id="set-skills-dir" class="input mono" placeholder="./skills" />
+                <span class="field-hint">Folder path where .md skill files are read and saved.</span>
+              </div>
+
+              <div class="form-field">
+                <div class="field-label-row">
+                  <label for="set-studio-path" class="field-label">Roblox Studio Path Override (Optional)</label>
+                  <button type="button" id="set-use-detected-studio" class="btn btn-ghost btn-xs">Use Detected Path</button>
+                </div>
+                <input type="text" id="set-studio-path" class="input mono" placeholder="C:\Users\...\RobloxStudioBeta.exe" />
+                <span class="field-hint">Leave blank to use automatic detection.</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="settings-footer">
+            <button type="button" id="settings-reload-btn" class="btn btn-glass">Revert Changes</button>
+            <button type="submit" id="settings-save-btn" class="btn btn-primary">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline></svg>
+              <span>Save Settings</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Slim Frosted Bottom Status Bar (34px) -->
+    <footer class="statusbar" aria-label="Application Status">
+      <div class="statusbar-left">
+        <span class="statusbar-item">
+          <span class="status-dot stopped" id="statusbar-bridge-dot"></span>
+          <span id="statusbar-bridge-label" class="statusbar-strong">Bridge Stopped</span>
+        </span>
+        <button type="button" id="statusbar-ws-btn" class="statusbar-link mono" title="Copy WebSocket URL">ws://127.0.0.1:17615</button>
+        <span class="statusbar-sep" aria-hidden="true">·</span>
+        <span class="statusbar-item">
+          <span class="status-dot neutral" id="statusbar-studio-dot"></span>
+          <span id="statusbar-studio-label">Studio: Scanning</span>
+        </span>
+      </div>
+
+      <div class="statusbar-right">
+        <span id="statusbar-tools-count" class="statusbar-muted">0 tools discovered</span>
+        <button type="button" id="statusbar-refresh-btn" class="statusbar-refresh-btn" title="Refresh All Data">
+          <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </footer>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit MCP Server -->
+  <div id="mcp-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mcp-modal-title">
+    <div class="modal-dialog glass-panel">
+      <div class="modal-header">
+        <h2 id="mcp-modal-title" class="card-title">Add MCP Server</h2>
+        <button type="button" id="mcp-modal-close" class="icon-btn" aria-label="Close">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="mcp-modal-form" class="modal-body" novalidate>
+        <input type="hidden" id="mcp-edit-index" value="-1" />
+
+        <div class="preset-bar">
+          <span class="text-xs muted">Quick preset:</span>
+          <button type="button" class="chip-btn" data-mcp-preset="roblox">Roblox Studio MCP</button>
+          <button type="button" class="chip-btn" data-mcp-preset="node">Node.js MCP</button>
+          <button type="button" class="chip-btn" data-mcp-preset="python">Python MCP</button>
+        </div>
+
+        <div class="form-field">
+          <label for="mcp-field-name" class="field-label">Server Name</label>
+          <input type="text" id="mcp-field-name" class="input mono" placeholder="roblox-studio" required />
+        </div>
+
+        <div class="form-field">
+          <label for="mcp-field-command" class="field-label">Command</label>
+          <input type="text" id="mcp-field-command" class="input mono" placeholder="npx" required />
+        </div>
+
+        <div class="form-field">
+          <label for="mcp-field-args" class="field-label">Arguments</label>
+          <input type="text" id="mcp-field-args" class="input mono" placeholder="-y @modelcontextprotocol/server-example" />
+          <span class="field-hint">Space-separated arguments or a JSON array (e.g. ["-y", "pkg"]).</span>
+        </div>
+
+        <div class="form-field">
+          <label for="mcp-field-desc" class="field-label">Description</label>
+          <input type="text" id="mcp-field-desc" class="input" placeholder="MCP server description..." />
+        </div>
+
+        <div class="toggle-row compact glass-well">
+          <span class="toggle-title">Enabled</span>
+          <label class="switch">
+            <input type="checkbox" id="mcp-field-enabled" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="mcp-modal-cancel" class="btn btn-glass">Cancel</button>
+          <button type="submit" id="mcp-modal-save" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirmation Dialog -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-dialog modal-sm glass-panel">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="card-title">Confirm</h2>
+        <button type="button" id="confirm-modal-close" class="icon-btn" aria-label="Close">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="confirm-text"></p>
+        <div class="modal-footer">
+          <button type="button" id="confirm-modal-cancel" class="btn btn-glass">Cancel</button>
+          <button type="button" id="confirm-modal-ok" class="btn btn-danger">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Startup Potato Mode Recommendation (shown once on low-spec PCs) -->
+  <div id="potato-mode-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="potato-modal-title">
+    <div class="modal-dialog modal-sm glass-panel potato-modal-dialog">
+      <div class="modal-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <h2 id="potato-modal-title" class="card-title">Potato Mode</h2>
+          <span class="badge badge-sky" id="potato-modal-specs">Low-Spec PC Detected</span>
+        </div>
+        <button type="button" id="potato-modal-x" class="icon-btn" aria-label="Close">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-text" id="potato-modal-message">
+          Enabling <strong>Potato Mode</strong> greatly reduces RAM and GPU usage by disabling glass blur, animations, wallpapers, and idle 3D buffers — however, you will lose visual beauty and effects.
+        </p>
+        <p class="field-hint" style="margin-top: 8px;">
+          Your choice will be saved and this prompt will not appear again on startup. You can change it anytime in Settings &rarr; Performance.
+        </p>
+        <div class="modal-footer" style="margin-top: 16px;">
+          <button type="button" id="potato-modal-close-btn" class="btn btn-glass">Close</button>
+          <button type="button" id="potato-modal-enable-btn" class="btn btn-primary">Enable</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Spotlight (Ctrl+K / Cmd+K) — search EVERYTHING with a live preview pane -->
+  <div id="command-palette" class="modal-backdrop cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-label="Spotlight Search">
+    <div class="cmdk-panel glass-panel cmdk-spotlight">
+      <div class="cmdk-input-row">
+        <svg class="icon icon-sm cmdk-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="cmdk-input" class="cmdk-input" placeholder="Search everything — views, skills, vault scripts, checkpoints, 3D assets, MCP tools, commands…" autocomplete="off" spellcheck="false" />
+        <span class="cmdk-esc-hint mono">Esc</span>
+      </div>
+      <div class="cmdk-body">
+        <div id="cmdk-list" class="cmdk-list" role="listbox" aria-label="Search results"></div>
+        <aside id="cmdk-preview" class="cmdk-preview" aria-live="polite" aria-label="Result preview">
+          <div class="cmdk-preview-inner" id="cmdk-preview-inner"></div>
+        </aside>
+      </div>
+      <div class="cmdk-foot">
+        <span class="muted text-xs"><span class="mono">Up</span> / <span class="mono">Down</span> navigate · <span class="mono">Enter</span> open · <span class="mono">Space</span> Quick Look</span>
+        <span id="cmdk-count" class="muted text-xs mono">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Look (Spacebar) — instant floating Liquid Glass preview -->
+  <div id="quicklook" class="modal-backdrop quicklook-backdrop hidden" role="dialog" aria-modal="true" aria-label="Quick Look">
+    <div id="quicklook-panel" class="quicklook-panel glass-panel">
+      <div class="quicklook-head">
+        <div class="quicklook-title-group">
+          <span class="quicklook-kind-badge" id="quicklook-kind">Preview</span>
+          <span class="quicklook-title mono" id="quicklook-title">item</span>
+        </div>
+        <div class="quicklook-actions">
+          <button type="button" class="btn btn-glass btn-xs" id="quicklook-copy-btn" title="Copy content">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span>Copy</span>
+          </button>
+          <button type="button" class="btn btn-glass btn-xs" id="quicklook-open-btn" title="Open in its editor">
+            <svg class="icon icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h5v5H3z"></path><path d="M16 8h5v5h-5z"></path><path d="M16 16h5v5h-5z"></path><path d="M8 16h5v5H8z"></path><path d="M13 20.5h3"></path><path d="M5.5 13v3"></path><path d="M13 5.5h3v3"></path></svg>
+            <span>Open</span>
+          </button>
+          <button type="button" class="icon-circle-btn" id="quicklook-close-btn" aria-label="Close Quick Look" title="Close (Esc)">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div class="quicklook-body">
+        <pre id="quicklook-content" class="quicklook-content mono"></pre>
+      </div>
+      <div class="quicklook-foot">
+        <span class="muted text-xs mono" id="quicklook-meta"></span>
+        <span class="muted text-xs"><span class="mono">Space</span> to close · float preview, no page switch</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

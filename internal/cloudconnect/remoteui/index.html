@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0c1018" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <title>CloudConnect — CloudCode Remote</title>
+  <style>
+    :root {
+      --bg: #0c1018;
+      --bg-2: #141c2c;
+      --glass: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 52%, rgba(255, 255, 255, 0.08) 100%);
+      --glass-2: rgba(10, 15, 26, 0.48);
+      --border: rgba(255, 255, 255, 0.16);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --rim: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 -1px 0 rgba(180, 220, 255, 0.08);
+      --text: #f8fafc;
+      --text-2: #cbd5e1;
+      --text-3: #8ea3be;
+      --accent-1: #0a84ff;
+      --accent-2: #34d399;
+      --accent-3: #fb7185;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --radius: 20px;
+      --radius-sm: 12px;
+      --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Roboto, system-ui, sans-serif;
+      --mono: "SF Mono", "Cascadia Code", ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(820px 520px at 14% -5%, rgba(96, 165, 250, 0.24), transparent 64%),
+        radial-gradient(720px 480px at 88% 12%, rgba(251, 146, 106, 0.14), transparent 60%),
+        radial-gradient(780px 520px at 52% 108%, rgba(45, 212, 191, 0.14), transparent 62%),
+        linear-gradient(155deg, var(--bg) 0%, var(--bg-2) 55%, #0f1624 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.45;
+      padding: max(14px, env(safe-area-inset-top)) 14px calc(76px + env(safe-area-inset-bottom));
+      max-width: 1180px;
+      margin: 0 auto;
+      -webkit-font-smoothing: antialiased;
+    }
+    header.app-header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+      padding: 12px 14px; border-radius: 22px;
+      background: var(--glass); border: 1px solid var(--border);
+      box-shadow: var(--rim), 0 14px 36px rgba(2, 6, 14, 0.42);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+    .brand {
+      width: 40px; height: 40px; border-radius: 11px; flex: none;
+      overflow: hidden; background: #2f7ef7;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 6px 16px rgba(10, 132, 255, 0.34);
+      display: block;
+    }
+    .brand img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; }
+    .brand-text h1 { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .brand-text span { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .device-pill {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+      background: rgba(10, 132, 255, 0.20); color: #93c5fd; border: 1px solid rgba(147, 197, 253, 0.32);
+    }
+    .conn-badge {
+      margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(8, 12, 22, 0.52); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose); flex: none; }
+    .dot.on { background: var(--emerald); box-shadow: 0 0 10px rgba(52, 211, 153, 0.75); }
+    .cc-layout { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 820px) {
+      body { padding: 20px 24px 36px; }
+      .cc-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); align-items: start; gap: 18px; }
+      .cc-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+      .mobile-tabs { display: none !important; }
+    }
+    @media (max-width: 819px) {
+      .cc-col { display: contents; }
+      .desktop-only { display: none !important; }
+      .card[data-mtab]:not(.mtab-active) { display: none !important; }
+    }
+    .mobile-tabs {
+      position: fixed; left: 14px; right: 14px; bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 45; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 6px; border-radius: 999px;
+      background: rgba(14, 20, 34, 0.86); border: 1px solid var(--border-strong);
+      backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), var(--rim);
+    }
+    .mtab-btn {
+      appearance: none; border: 1px solid transparent; background: transparent; color: var(--text-3);
+      font-family: var(--font); font-size: 12.5px; font-weight: 650; padding: 10px 8px;
+      border-radius: 999px; cursor: pointer; transition: all 0.22s var(--ease-spring);
+    }
+    .mtab-btn.active {
+      background: rgba(255, 255, 255, 0.16); color: var(--text);
+      border-color: rgba(255, 255, 255, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .card {
+      background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px;
+      backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: var(--rim), 0 14px 36px rgba(2, 6, 14, 0.42);
+      transition: border-color 0.22s var(--ease-smooth), transform 0.22s var(--ease-spring);
+    }
+    .card h2 {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--text-3); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .card h2 svg { width: 14px; height: 14px; color: #93c5fd; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    @media (min-width: 520px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat {
+      background: var(--glass-2); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: var(--radius-sm);
+      padding: 11px 12px; min-height: 60px; display: flex; flex-direction: column; justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .stat b { font-size: 15.5px; font-weight: 680; font-family: var(--mono); }
+    .stat span { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
+    .stat.ok b { color: var(--emerald); }
+    .stat.warn b { color: var(--amber); }
+    .btn {
+      appearance: none; border: 1px solid var(--border-strong); border-radius: 13px;
+      background: rgba(255, 255, 255, 0.09); color: var(--text); font-family: var(--font);
+      font-size: 13.5px; font-weight: 620; padding: 11px 16px; min-height: 42px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+      transition: transform 0.18s var(--ease-spring), background 0.2s var(--ease-smooth), border-color 0.2s ease;
+    }
+    .btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.36); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary {
+      background: linear-gradient(180deg, rgba(28, 146, 255, 0.96) 0%, rgba(10, 132, 255, 0.96) 100%);
+      color: #ffffff; border-color: rgba(148, 197, 255, 0.55);
+      box-shadow: 0 6px 20px rgba(10, 132, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+    .btn.emerald {
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.94), rgba(16, 185, 129, 0.94));
+      color: #05251a; border-color: rgba(110, 231, 183, 0.55);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.40);
+    }
+    .btn.danger { background: rgba(251, 113, 133, 0.14); color: #fda4af; border-color: rgba(251, 113, 133, 0.38); }
+    .btn.ghost { background: transparent; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%; background: rgba(7, 11, 20, 0.58); border: 1px solid var(--border);
+      border-radius: 13px; color: var(--text); font-family: var(--font); font-size: 14.5px;
+      padding: 11px 14px; min-height: 42px; resize: vertical;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    textarea { min-height: 88px; line-height: 1.5; }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: rgba(96, 165, 250, 0.72); box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.20); }
+    select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--text-3) 50%), linear-gradient(135deg, var(--text-3) 50%, transparent 50%); background-position: calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 34px; }
+    #pairing { max-width: 400px; margin: 12vh auto 0; text-align: center; }
+    #pairing .brand { width: 56px; height: 56px; border-radius: 16px; margin: 0 auto 14px; }
+    #pairing h1 { font-size: 21px; font-weight: 720; margin-bottom: 6px; letter-spacing: -0.02em; }
+    #pairing p { color: var(--text-2); font-size: 13.5px; margin-bottom: 18px; }
+    .pin-input { font-family: var(--mono); font-size: 26px; letter-spacing: 14px; text-align: center; padding: 14px 0 14px 14px; min-height: 58px; }
+    .pin-error { color: var(--rose); font-size: 13px; min-height: 20px; margin: 10px 0 4px; }
+    .log-view {
+      background: rgba(6, 10, 18, 0.72); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius-sm);
+      font-family: var(--mono); font-size: 11.5px; padding: 10px; height: 260px; overflow-y: auto; overscroll-behavior: contain;
+    }
+    .log-line { display: flex; gap: 8px; padding: 3px 2px; align-items: baseline; }
+    .log-line time { color: var(--text-3); flex: none; font-size: 10.5px; }
+    .log-line .lvl { flex: none; font-weight: 700; width: 42px; font-size: 10px; }
+    .log-line .src { color: #93c5fd; flex: none; }
+    .log-line.info .lvl { color: #7fb0ff; } .log-line.warn .lvl { color: var(--amber); } .log-line.error .lvl { color: var(--rose); }
+    .log-controls { display: flex; gap: 7px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06); color: var(--text-2);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+      min-height: 32px; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s var(--ease-smooth);
+    }
+    .chip.active { background: rgba(10, 132, 255, 0.22); color: #bfdbfe; border-color: rgba(96, 165, 250, 0.55); }
+    .empty { color: var(--text-3); font-size: 13px; text-align: center; padding: 18px 8px; }
+    .approval { background: var(--glass-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 10px; }
+    .approval-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .approval-top .tool { font-family: var(--mono); font-size: 13px; font-weight: 650; color: #93c5fd; }
+    .approval-top .badge { margin-left: auto; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.38); padding: 3px 8px; border-radius: 999px; }
+    .approval pre { font-family: var(--mono); font-size: 11px; color: var(--text-2); white-space: pre-wrap; word-break: break-all; max-height: 90px; overflow: hidden; opacity: 0.9; background: rgba(6, 10, 18, 0.56); border-radius: 9px; padding: 8px; margin-bottom: 10px; }
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+    .glass-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .pick { border: 1px solid var(--border); border-radius: 12px; background: var(--glass-2); color: var(--text-2); font-size: 12px; font-weight: 600; padding: 10px 6px; cursor: pointer; min-height: 40px; transition: all 0.2s var(--ease-smooth); }
+    .pick.active { border-color: rgba(96, 165, 250, 0.65); color: #dbeafe; background: rgba(10, 132, 255, 0.20); }
+    .accent-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .accent-row label { font-size: 10.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; display: block; margin-bottom: 6px; }
+    input[type="color"] { width: 100%; height: 42px; border: 1px solid var(--border); border-radius: 10px; background: transparent; padding: 4px; cursor: pointer; }
+    .tool-form { display: grid; gap: 10px; }
+    #tool-args { font-family: var(--mono); font-size: 12.5px; min-height: 100px; }
+    #tool-result { font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; word-break: break-all; background: rgba(6, 10, 18, 0.72); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; margin-top: 12px; max-height: 240px; overflow-y: auto; color: var(--text-2); }
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(74px + env(safe-area-inset-bottom));
+      background: rgba(16, 22, 36, 0.90); border: 1px solid var(--border-strong); border-radius: 999px;
+      padding: 10px 18px; font-size: 13px; font-weight: 600; z-index: 60;
+      backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), var(--rim);
+      display: flex; align-items: center; gap: 9px; max-width: min(90vw, 420px);
+      animation: toast-in 0.26s var(--ease-spring); pointer-events: none;
+    }
+    @media (min-width: 820px) { .toast { bottom: 24px; } }
+    @keyframes toast-in { from { opacity: 0; transform: translateX(-50%) translateY(12px) scale(0.96); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
+    .hidden { display: none !important; }
+    .statusbar { position: fixed; top: 0; left: 0; right: 0; z-index: 60; text-align: center; padding: 9px 16px; font-size: 12.5px; font-weight: 600; background: rgba(225, 29, 72, 0.92); color: #fff; backdrop-filter: blur(10px); }
+    a { color: #93c5fd; }
+    .footer-note { text-align: center; color: var(--text-3); font-size: 11px; margin-top: 10px; }
+    .handoff-card { border-color: rgba(96, 165, 250, 0.55); box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.22), var(--rim), 0 14px 36px rgba(0, 0, 0, 0.38); }
+    .handoff-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .handoff-info { flex: 1; min-width: 200px; }
+    .handoff-info p { margin: 6px 0 0; color: var(--text-2); font-size: 12.5px; line-height: 1.5; }
+    .clip-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div id="offline-bar" class="statusbar hidden">Connection lost — reconnecting…</div>
+
+  <section id="pairing" class="card">
+    <div class="brand" aria-hidden="true"><img src="/logo.png" alt="CloudCode" /></div>
+    <h1>CloudConnect</h1>
+    <p>Enter the 6-digit PIN shown in the CloudCode desktop app to pair this device.</p>
+    <input id="pin-input" class="pin-input" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="Pairing PIN" />
+    <div id="pin-error" class="pin-error" role="alert" aria-live="polite"></div>
+    <button id="pin-submit" class="btn primary">Pair Device</button>
+  </section>
+
+  <main id="remote" class="hidden">
+    <header class="app-header">
+      <div class="brand" aria-hidden="true"><img src="/logo.png" alt="CloudCode" /></div>
+      <div class="brand-text">
+        <h1>CloudCode <span class="device-pill" id="device-mode-pill">Remote</span></h1>
+        <span id="device-label">Remote control</span>
+      </div>
+      <span class="conn-badge"><span id="conn-dot" class="dot on"></span><span id="conn-text">Live</span></span>
+    </header>
+
+    <div class="cc-layout">
+      <div class="cc-col">
+        <section class="card mtab-active" data-mtab="control" aria-label="Studio status">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg> Studio Status</h2>
+          <div class="grid">
+            <div class="stat" id="st-bridge"><b>—</b><span>Bridge</span></div>
+            <div class="stat" id="st-studio"><b>—</b><span>Studio</span></div>
+            <div class="stat"><b id="st-tools">—</b><span>Tools</span></div>
+            <div class="stat"><b id="st-servers">—</b><span>Servers</span></div>
+            <div class="stat"><b id="st-skills">—</b><span>Skills</span></div>
+            <div class="stat"><b id="st-clients">—</b><span>Clients</span></div>
+            <div class="stat"><b id="st-uptime">—</b><span>Uptime</span></div>
+            <div class="stat"><b id="st-version">—</b><span>Version</span></div>
+          </div>
+        </section>
+
+        <section class="card handoff-card mtab-active" data-mtab="control" id="handoff-card" aria-label="Continue active session" hidden>
+          <div class="handoff-row">
+            <div class="handoff-info">
+              <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg> Continue Active CloudCode Session</h2>
+              <p id="handoff-sub">A build is running on your PC — jump straight into the live log stream and prompt box.</p>
+            </div>
+            <button id="handoff-continue" class="btn primary">Continue Session</button>
+          </div>
+        </section>
+
+        <section class="card mtab-active" data-mtab="control" aria-label="Send prompt">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg> Send Prompt to Chat</h2>
+          <textarea id="prompt-input" placeholder="Steer the AI assistant working in Roblox Studio…" aria-label="Prompt text"></textarea>
+          <div style="height: 10px"></div>
+          <button id="prompt-send" class="btn primary">Send Prompt</button>
+          <p class="footer-note" id="prompt-hint">Delivered into the connected chat tab with send confirmation.</p>
+        </section>
+
+        <section class="card mtab-active" data-mtab="control" aria-label="Pending approvals">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14l-3-3"/></svg> Pending Approvals <span id="pending-count" class="badge"></span></h2>
+          <div id="approvals"><div class="empty">No pending tool approvals.</div></div>
+          <button id="undo-btn" class="btn danger" style="margin-top: 4px">Undo — Clear Approvals &amp; Restore Checkpoint</button>
+        </section>
+      </div>
+
+      <div class="cc-col">
+        <section class="card" data-mtab="logs" aria-label="Live logs">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/></svg> Live Log Inspector</h2>
+          <div class="log-controls">
+            <button class="chip active" data-level="all">All</button>
+            <button class="chip" data-level="info">Info</button>
+            <button class="chip" data-level="warn">Warn</button>
+            <button class="chip" data-level="error">Error</button>
+            <button id="autoscroll-chip" class="chip active">Auto-scroll</button>
+          </div>
+          <div id="log-view" class="log-view" role="log" aria-live="polite"></div>
+        </section>
+
+        <section class="card" data-mtab="clipboard" aria-label="Universal clipboard">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Universal Clipboard</h2>
+          <p class="footer-note" style="text-align:left;margin:0 0 8px">Copy a Luau snippet or error log on this device, then paste it into CloudCode or Studio with one tap.</p>
+          <textarea id="clip-input" placeholder="Paste anything here — Luau code, error logs, asset notes…" aria-label="Clipboard text"></textarea>
+          <div style="height:10px"></div>
+          <div class="clip-actions">
+            <button id="clip-to-cloudcode" class="btn primary">Paste to CloudCode</button>
+            <button id="clip-to-studio" class="btn emerald">Paste to Studio</button>
+          </div>
+        </section>
+
+        <section class="card desktop-only" aria-label="Run tools">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a5 5 0 0 0-7.07 7.07l-3 3 1.4 1.4 3-3a5 5 0 0 0 7.07-7.07l-2.4 2.4-1.4-1.4 2.4-2.4z"/></svg> Run Tool</h2>
+          <div class="tool-form">
+            <select id="tool-select" aria-label="Tool"><option value="">Loading tools…</option></select>
+            <textarea id="tool-args" spellcheck="false" aria-label="Tool arguments JSON">{}</textarea>
+            <button id="tool-run" class="btn emerald">Run Tool</button>
+          </div>
+          <div id="tool-result" class="hidden"></div>
+        </section>
+
+        <section class="card desktop-only" aria-label="Theme">
+          <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="13.5" cy="6.5" r="2.5"/><path d="M12 2v1.5M12 9.5V11M8 6.5H6.5M17.5 6.5H19M9.2 3.7l-1-1M14.8 9.3l1 1M14.8 3.7l-1-1M9.2 9.3l1 1"/></svg> Theme &amp; Glass Customization</h2>
+          <div class="theme-grid" id="theme-grid">
+            <button class="pick" data-theme="liquid-glass">Liquid Glass</button>
+            <button class="pick" data-theme="cloud-sky">Cloud Sky</button>
+            <button class="pick" data-theme="cloud-dark">Slate</button>
+            <button class="pick" data-theme="midnight-oled">OLED</button>
+            <button class="pick" data-theme="midnight-ink">Ink</button>
+            <button class="pick" data-theme="xmas">Xmas</button>
+          </div>
+          <div class="glass-grid" id="glass-grid">
+            <button class="pick" data-glass="clear">Clear Liquid</button>
+            <button class="pick" data-glass="frosted">Frosted</button>
+            <button class="pick" data-glass="pearl">Pearl Sheen</button>
+            <button class="pick" data-glass="reflective">Reflective</button>
+          </div>
+          <div class="accent-row" id="accent-row">
+            <div><label for="accent-1">Accent 1</label><input type="color" id="accent-1" /></div>
+            <div><label for="accent-2">Accent 2</label><input type="color" id="accent-2" /></div>
+            <div><label for="accent-3">Accent 3</label><input type="color" id="accent-3" /></div>
+          </div>
+          <div style="height: 12px"></div>
+          <button id="theme-apply" class="btn primary">Apply Theme</button>
+        </section>
+      </div>
+    </div>
+
+    <nav class="mobile-tabs" aria-label="Remote sections">
+      <button type="button" class="mtab-btn active" data-mtab-pick="control">Control</button>
+      <button type="button" class="mtab-btn" data-mtab-pick="logs">Logs</button>
+      <button type="button" class="mtab-btn" data-mtab-pick="clipboard">Clipboard</button>
+    </nav>
+
+    <p class="footer-note">CloudCode Desktop OSS · CloudConnect v1.0.0</p>
+  </main>
+
+  <script>
+  (function () {
+    function syncDeviceMode() {
+      var isDesktop = window.innerWidth >= 820;
+      var pill = document.getElementById("device-mode-pill");
+      if (pill) pill.textContent = isDesktop ? "Desktop" : "Mobile";
+    }
+    syncDeviceMode();
+    window.addEventListener("resize", syncDeviceMode, { passive: true });
+    document.querySelectorAll("[data-mtab-pick]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var tab = btn.getAttribute("data-mtab-pick");
+        document.querySelectorAll("[data-mtab-pick]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        document.querySelectorAll("[data-mtab]").forEach(function (sec) { sec.classList.toggle("mtab-active", sec.getAttribute("data-mtab") === tab); });
+      });
+    });
+  })();
+  </script>
+  <script>
+  (function () {
+    "use strict";
+    var $ = function (id) { return document.getElementById(id); };
+    var TOKEN = "";
+    var SESSION_KEY = "cloudconnect.session." + location.host;
+    var m = /[#&?]token=([a-f0-9]+)/i.exec(location.hash + location.search);
+    if (m) { TOKEN = m[1]; }
+
+    var ws = null;
+    var msgId = 1;
+    var pending = {};
+    var connected = false;
+    var logs = [];
+    var logLevel = "all";
+    var autoscroll = true;
+    var currentAppearance = { theme: "", glassMode: "", accentColors: ["", "", ""] };
+
+    // ------------------------------------------------------------------
+    // Utilities
+    // ------------------------------------------------------------------
+    function send(type, params) {
+      return new Promise(function (resolve, reject) {
+        if (!ws || ws.readyState !== 1) {
+          reject(new Error("not connected"));
+          return;
+        }
+        var id = msgId++;
+        var envelope = { id: id, type: type };
+        if (params) { envelope.params = params; }
+        pending[id] = { resolve: resolve, reject: reject };
+        try { ws.send(JSON.stringify(envelope)); }
+        catch (err) { delete pending[id]; reject(err); }
+        setTimeout(function () {
+          if (pending[id]) {
+            pending[id].reject(new Error("timeout"));
+            delete pending[id];
+          }
+        }, 20000);
+      });
+    }
+
+    var toastTimer = null;
+    function toast(text) {
+      var el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(function () { el.style.opacity = "0"; el.style.transition = "opacity .3s"; }, 2600);
+      setTimeout(function () { el.remove(); }, 3000);
+    }
+
+    function setConnected(on) {
+      connected = on;
+      $("conn-dot").className = "dot" + (on ? " on" : "");
+      $("conn-text").textContent = on ? "Live" : "Offline";
+      $("offline-bar").classList.toggle("hidden", on);
+    }
+
+    function esc(text) {
+      return String(text == null ? "" : text).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Connection lifecycle
+    // ------------------------------------------------------------------
+    function sessionToken() {
+      try { return window.localStorage.getItem(SESSION_KEY) || ""; } catch (e) { return ""; }
+    }
+    function saveSession(token) {
+      try { window.localStorage.setItem(SESSION_KEY, token); } catch (e) { /* ignore */ }
+    }
+
+    function connect() {
+      var token = TOKEN || sessionToken();
+      if (!token) {
+        $("pin-error").textContent = "No pairing token in the URL. Scan the QR code from the CloudCode desktop app.";
+        return;
+      }
+      var proto = location.protocol === "https:" ? "wss:" : "ws:";
+      var url = proto + "//" + location.host + "/ws?token=" + encodeURIComponent(token);
+      try { ws = new WebSocket(url); } catch (err) { return scheduleReconnect(); }
+
+      ws.onopen = function () { setConnected(true); };
+      ws.onclose = function () { setConnected(false); resolveAllPending(); scheduleReconnect(); };
+      ws.onerror = function () { /* onclose follows */ };
+
+      ws.onmessage = function (ev) {
+        var msg;
+        try { msg = JSON.parse(ev.data); } catch (err) { return; }
+        if (msg.id && pending[msg.id]) {
+          var p = pending[msg.id];
+          delete pending[msg.id];
+          if (msg.ok) { p.resolve(msg.data); } else { p.reject(new Error(msg.error || "request failed")); }
+          return;
+        }
+        handleServerMessage(msg);
+      };
+    }
+
+    var reconnectDelay = 1000;
+    var reconnectTimer = null;
+    function scheduleReconnect() {
+      if (reconnectTimer) { return; }
+      reconnectTimer = setTimeout(function () {
+        reconnectTimer = null;
+        reconnectDelay = Math.min(reconnectDelay * 1.6, 15000);
+        connect();
+      }, reconnectDelay);
+    }
+    function resolveAllPending() {
+      Object.keys(pending).forEach(function (id) {
+        pending[id].reject(new Error("connection closed"));
+        delete pending[id];
+      });
+    }
+
+    function handleServerMessage(msg) {
+      var type = msg.type || "";
+      if (type === "pairing_required") {
+        showPairingGate();
+        return;
+      }
+      if (type === "paired" && msg.data) {
+        if (msg.data.sessionToken) { saveSession(msg.data.sessionToken); TOKEN = ""; }
+        showRemote();
+        if (msg.data.device && msg.data.device.name) {
+          $("device-label").textContent = "Paired as " + msg.data.device.name;
+        }
+        toast("Device paired");
+        return;
+      }
+      if (type === "hello" && msg.data) {
+        showRemote();
+        if (msg.data.device && msg.data.device.name) {
+          $("device-label").textContent = "Paired as " + msg.data.device.name;
+        }
+        if (msg.data.snapshot) { renderSnapshot(msg.data.snapshot); }
+        if (msg.data.pending) { renderApprovals(msg.data.pending); }
+        send("logs", { limit: 120 }).then(renderLogs).catch(function () {});
+        send("tools/list").then(renderTools).catch(function () {});
+        return;
+      }
+      if (type === "event" && msg.data && msg.data.kind) {
+        handleEvent(msg.data.kind, msg.data.payload);
+        return;
+      }
+      if (type === "pong") { /* keepalive */ }
+    }
+
+    function handleEvent(kind, payload) {
+      switch (kind) {
+        case "status": if (payload) { renderSnapshot(payload); } break;
+        case "log": if (payload) { appendLog(payload); } break;
+        case "devices": break;
+        case "pending": renderApprovals(payload && payload.items || []); break;
+        case "prompt_receipt":
+          toast(payload && payload.ok ? "Prompt confirmed delivered" : "Prompt failed: " + ((payload && payload.detail) || "unknown"));
+          break;
+        case "prompt_sent": toast("Prompt queued for chat tab"); break;
+        case "theme": if (payload) { applyAppearanceUI(payload); } break;
+      }
+    }
+
+    function showPairingGate() {
+      $("pairing").classList.remove("hidden");
+      $("remote").classList.add("hidden");
+    }
+    function showRemote() {
+      $("pairing").classList.add("hidden");
+      $("remote").classList.remove("hidden");
+      reconnectDelay = 1000;
+    }
+
+    // ------------------------------------------------------------------
+    // PIN pairing
+    // ------------------------------------------------------------------
+    function submitPin() {
+      var pin = ($("pin-input").value || "").replace(/\D/g, "");
+      if (pin.length !== 6) {
+        $("pin-error").textContent = "Enter the full 6-digit PIN.";
+        return;
+      }
+      $("pin-submit").disabled = true;
+      send("pin", { pin: pin, name: deviceName() }).then(function () {
+        $("pin-submit").disabled = false;
+      }).catch(function (err) {
+        $("pin-submit").disabled = false;
+        $("pin-error").textContent = err.message || "Pairing failed";
+        $("pin-input").value = "";
+        $("pin-input").focus();
+      });
+    }
+
+    function deviceName() {
+      var ua = navigator.userAgent || "";
+      var name = "Phone";
+      if (/iPad|Tablet/i.test(ua)) { name = "Tablet"; }
+      else if (/iPhone/i.test(ua)) { name = "iPhone"; }
+      else if (/Android/i.test(ua)) { name = "Android"; }
+      else if (/Macintosh/i.test(ua)) { name = "Mac"; }
+      else if (/Windows/i.test(ua)) { name = "PC"; }
+      else if (/Linux/i.test(ua)) { name = "Linux"; }
+      return name;
+    }
+
+    // ------------------------------------------------------------------
+    // Rendering
+    // ------------------------------------------------------------------
+    function renderSnapshot(snap) {
+      if (!snap) { return; }
+      var bridge = $("st-bridge");
+      bridge.className = "stat " + (snap.bridgeRunning ? "ok" : "warn");
+      bridge.innerHTML = "<b>" + (snap.bridgeRunning ? "RUNNING" : "STOPPED") + "</b><span>Bridge</span>";
+      var studio = $("st-studio");
+      studio.className = "stat " + (snap.studioFound ? "ok" : "warn");
+      studio.innerHTML = "<b>" + (snap.studioFound ? "FOUND" : "NOT FOUND") + "</b><span>Studio</span>";
+      $("st-tools").textContent = snap.toolsCount != null ? snap.toolsCount : "—";
+      $("st-servers").textContent = snap.mcpServers != null ? snap.mcpServers : "—";
+      $("st-skills").textContent = snap.skillsCount != null ? snap.skillsCount : "—";
+      $("st-clients").textContent = snap.bridgeClients != null ? snap.bridgeClients : "—";
+      var up = snap.uptimeSec || 0;
+      var upText = up >= 3600 ? Math.floor(up / 3600) + "h " + Math.floor((up % 3600) / 60) + "m" : Math.floor(up / 60) + "m " + (up % 60) + "s";
+      $("st-uptime").textContent = upText;
+      $("st-version").textContent = snap.version || "—";
+      if (snap.appearance) { applyAppearanceUI(snap.appearance); }
+      refreshHandoff(snap);
+    }
+
+    function renderLogs(entries) {
+      logs = entries || [];
+      redrawLogs();
+    }
+
+    function levelClass(level) {
+      var l = String(level || "info").toLowerCase();
+      if (l === "warn" || l === "warning") { return "warn"; }
+      if (l === "error") { return "error"; }
+      return "info";
+    }
+
+    function redrawLogs() {
+      var view = $("log-view");
+      var html = "";
+      var count = 0;
+      for (var i = 0; i < logs.length; i++) {
+        var entry = logs[i];
+        var cls = levelClass(entry.level);
+        if (logLevel !== "all" && logLevel !== cls) { continue; }
+        count++;
+        html += '<div class="log-line ' + cls + '"><time>' + esc((entry.ts || "").slice(11, 19) || "") + '</time>' +
+          '<span class="lvl">' + esc(cls.toUpperCase()) + '</span>' +
+          '<span class="src">' + esc(entry.source || "") + '</span>' +
+          '<span>' + esc(entry.message || "") + '</span></div>';
+      }
+      if (!count) { html = '<div class="empty">No log entries for this filter.</div>'; }
+      view.innerHTML = html;
+      if (autoscroll) { view.scrollTop = view.scrollHeight; }
+    }
+
+    function appendLog(entry) {
+      if (!entry) { return; }
+      logs.push(entry);
+      if (logs.length > 500) { logs = logs.slice(-500); }
+      var cls = levelClass(entry.level);
+      if (logLevel === "all" || logLevel === cls) {
+        var view = $("log-view");
+        var line = document.createElement("div");
+        line.className = "log-line " + cls;
+        line.innerHTML = '<time>' + esc((entry.ts || "").slice(11, 19) || "") + '</time>' +
+          '<span class="lvl">' + esc(cls.toUpperCase()) + '</span>' +
+          '<span class="src">' + esc(entry.source || "") + '</span>' +
+          '<span>' + esc(entry.message || "") + '</span>';
+        var emptyEl = view.querySelector(".empty");
+        if (emptyEl) { emptyEl.remove(); }
+        view.appendChild(line);
+        if (autoscroll) { view.scrollTop = view.scrollHeight; }
+        if (view.children.length > 500) { view.removeChild(view.firstChild); }
+      }
+    }
+
+    function renderApprovals(items) {
+      var box = $("approvals");
+      $("pending-count").textContent = items && items.length ? String(items.length) : "";
+      if (!items || !items.length) {
+        box.innerHTML = '<div class="empty">No pending tool approvals.</div>';
+        return;
+      }
+      var html = "";
+      items.forEach(function (item) {
+        html += '<div class="approval" data-id="' + esc(item.id) + '">' +
+          '<div class="approval-top"><span class="tool">' + esc(item.tool || item.id) + '</span><span class="badge">Pending</span></div>' +
+          (item.preview ? '<pre>' + esc(item.preview) + '</pre>' : '') +
+          '<div class="btn-row">' +
+          '<button class="btn emerald" data-action="run">Approve &amp; Run</button>' +
+          '<button class="btn ghost" data-action="skip">Skip</button>' +
+          '</div></div>';
+      });
+      box.innerHTML = html;
+    }
+
+    function renderTools(tools) {
+      var select = $("tool-select");
+      if (!tools || !tools.length) {
+        select.innerHTML = '<option value="">No tools available</option>';
+        return;
+      }
+      var html = "";
+      tools.forEach(function (t) {
+        html += '<option value="' + esc(t.server + "::" + t.name) + '">' + esc((t.server ? t.server + " · " : "") + t.name) + '</option>';
+      });
+      select.innerHTML = html;
+    }
+
+    function applyAppearanceUI(ap) {
+      currentAppearance = {
+        theme: ap.theme || "",
+        glassMode: ap.glassMode || "",
+        accentColors: (ap.accentColors || ["", "", ""])
+      };
+      var themeBtns = document.querySelectorAll("#theme-grid .pick");
+      for (var i = 0; i < themeBtns.length; i++) {
+        themeBtns[i].classList.toggle("active", themeBtns[i].getAttribute("data-theme") === currentAppearance.theme);
+      }
+      var glassBtns = document.querySelectorAll("#glass-grid .pick");
+      for (var j = 0; j < glassBtns.length; j++) {
+        glassBtns[j].classList.toggle("active", glassBtns[j].getAttribute("data-glass") === currentAppearance.glassMode);
+      }
+      ["accent-1", "accent-2", "accent-3"].forEach(function (id, idx) {
+        var input = $(id);
+        var val = currentAppearance.accentColors[idx] || "";
+        input.value = val && /^#[0-9a-fA-F]{6}$/.test(val) ? val : (idx === 0 ? "#f2c14e" : idx === 1 ? "#34d399" : "#e0443e");
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Actions
+    // ------------------------------------------------------------------
+    function sendPrompt() {
+      var text = ($("prompt-input").value || "").trim();
+      if (!text) { toast("Write a prompt first"); return; }
+      $("prompt-send").disabled = true;
+      send("prompt", { text: text }).then(function () {
+        $("prompt-send").disabled = false;
+        $("prompt-input").value = "";
+      }).catch(function (err) {
+        $("prompt-send").disabled = false;
+        toast("Prompt failed: " + (err.message || "unknown error"));
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Instant Session Handoff — "Continue Active CloudCode Session"
+    // ------------------------------------------------------------------
+    function refreshHandoff(snap) {
+      var card = $("handoff-card");
+      if (!card || !snap) return;
+      var running = snap.bridgeRunning || false;
+      var uptime = snap.uptimeSec || 0;
+      card.hidden = !(running && uptime > 5);
+      var sub = $("handoff-sub");
+      if (sub && running) {
+        sub.textContent = "Bridge live for " + fmtUptime(uptime) + " · " +
+          (snap.toolsCount || 0) + " tools · " + (snap.skillsCount || 0) +
+          " skills — continue straight into the live log stream and prompt box.";
+      }
+    }
+
+    function fmtUptime(sec) {
+      var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+      if (h > 0) return h + "h " + m + "m";
+      if (m > 0) return m + "m " + (sec % 60) + "s";
+      return sec + "s";
+    }
+
+    function continueSession() {
+      var btn = $("handoff-continue");
+      btn.disabled = true;
+      send("session/continue", {}).then(function (res) {
+        btn.disabled = false;
+        var data = (res && res.data) || {};
+        var logs = data.logs || [];
+        if (logs.length) { renderLogs(logs); }
+        var prompt = $("prompt-input");
+        if (prompt) { prompt.focus(); }
+        var lv = $("log-view");
+        if (lv) { lv.scrollIntoView({ behavior: "smooth", block: "start" }); }
+        toast("Session continued — live log stream & prompt box ready");
+        var sub = $("handoff-sub");
+        if (sub) { sub.textContent = "You're back in the live session — logs streaming above, prompt box focused."; }
+      }).catch(function (err) {
+        btn.disabled = false;
+        toast("Continue failed: " + (err.message || "unknown error"));
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Universal Clipboard — 1-tap "Paste to CloudCode / Studio"
+    // ------------------------------------------------------------------
+    function sendClipboard(target) {
+      var text = ($("clip-input").value || "").trim();
+      if (!text) { toast("Paste or type something first"); return; }
+      var btn = $(target === "studio" ? "clip-to-studio" : "clip-to-cloudcode");
+      btn.disabled = true;
+      send("clipboard/push", { text: text, target: target }).then(function () {
+        btn.disabled = false;
+        toast(target === "studio" ? "Sent to Roblox Studio prompt" : "Sent to CloudCode chat");
+        $("clip-input").value = "";
+      }).catch(function (err) {
+        btn.disabled = false;
+        toast("Clipboard failed: " + (err.message || "unknown error"));
+      });
+    }
+
+    function approve(id, action) {
+      send("approve", { id: id, action: action }).catch(function (err) {
+        toast("Approval failed: " + (err.message || "unknown error"));
+      });
+    }
+
+    function undo() {
+      $("undo-btn").disabled = true;
+      send("undo", {}).then(function () {
+        $("undo-btn").disabled = false;
+        toast("Undo sent — approvals cleared, checkpoint restored if available");
+      }).catch(function (err) {
+        $("undo-btn").disabled = false;
+        toast("Undo failed: " + (err.message || "unknown error"));
+      });
+    }
+
+    function runTool() {
+      var select = $("tool-select");
+      var value = select.value || "";
+      if (value.indexOf("::") < 0) { toast("Pick a tool first"); return; }
+      var parts = value.split("::");
+      var server = parts.shift();
+      var tool = parts.join("::");
+      var argsText = $("tool-args").value || "{}";
+      var args;
+      try { args = JSON.parse(argsText); }
+      catch (err) {
+        showToolResult(false, "Arguments are not valid JSON: " + err.message);
+        return;
+      }
+      $("tool-run").disabled = true;
+      send("tool_call", { server: server, tool: tool, arguments: args }).then(function (data) {
+        $("tool-run").disabled = false;
+        showToolResult(true, data);
+      }).catch(function (err) {
+        $("tool-run").disabled = false;
+        showToolResult(false, err.message);
+      });
+    }
+
+    function showToolResult(ok, data) {
+      var box = $("tool-result");
+      box.classList.remove("hidden");
+      var text = "";
+      if (data && typeof data === "object") {
+        if (data.text) { text = data.text; }
+        else { try { text = JSON.stringify(data, null, 2); } catch (e) { text = String(data); } }
+      } else { text = String(data); }
+      box.textContent = (ok ? "OK — " : "ERROR — ") + text;
+      box.style.color = ok ? "var(--text-2)" : "var(--rose)";
+    }
+
+    function applyTheme() {
+      var themeBtn = document.querySelector("#theme-grid .pick.active");
+      var glassBtn = document.querySelector("#glass-grid .pick.active");
+      var params = {
+        theme: themeBtn ? themeBtn.getAttribute("data-theme") : currentAppearance.theme,
+        glassMode: glassBtn ? glassBtn.getAttribute("data-glass") : currentAppearance.glassMode,
+        accentColors: [$("accent-1").value, $("accent-2").value, $("accent-3").value]
+      };
+      send("theme", params).then(function (ap) {
+        if (ap) { applyAppearanceUI(ap); }
+        toast("Theme applied to desktop + extension");
+      }).catch(function (err) {
+        toast("Theme failed: " + (err.message || "unknown error"));
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Event wiring
+    // ------------------------------------------------------------------
+    $("pin-submit").addEventListener("click", submitPin);
+    $("pin-input").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { submitPin(); }
+    });
+
+    $("prompt-send").addEventListener("click", sendPrompt);
+    $("handoff-continue").addEventListener("click", continueSession);
+    $("clip-to-cloudcode").addEventListener("click", function () { sendClipboard("cloudcode"); });
+    $("clip-to-studio").addEventListener("click", function () { sendClipboard("studio"); });
+    $("undo-btn").addEventListener("click", undo);
+    $("tool-run").addEventListener("click", runTool);
+    $("theme-apply").addEventListener("click", applyTheme);
+
+    $("approvals").addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button[data-action]");
+      if (!btn) { return; }
+      var card = btn.closest(".approval");
+      if (!card) { return; }
+      approve(card.getAttribute("data-id"), btn.getAttribute("data-action"));
+    });
+
+    document.querySelectorAll(".log-controls [data-level]").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        document.querySelectorAll(".log-controls [data-level]").forEach(function (c) { c.classList.remove("active"); });
+        chip.classList.add("active");
+        logLevel = chip.getAttribute("data-level");
+        redrawLogs();
+      });
+    });
+    $("autoscroll-chip").addEventListener("click", function () {
+      autoscroll = !autoscroll;
+      this.classList.toggle("active", autoscroll);
+      if (autoscroll) { $("log-view").scrollTop = $("log-view").scrollHeight; }
+    });
+
+    document.querySelectorAll("#theme-grid .pick").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#theme-grid .pick").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+      });
+    });
+    document.querySelectorAll("#glass-grid .pick").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#glass-grid .pick").forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+      });
+    });
+
+    // Keep the WS alive through mobile background suspension.
+    setInterval(function () {
+      if (ws && ws.readyState === 1) { send("ping"); }
+    }, 25000);
+
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && (!ws || ws.readyState > 1)) { connect(); }
+    });
+
+    connect();
+  })();
+  </script>
+</body>
+</html>
