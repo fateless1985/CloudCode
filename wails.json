@@ -1,0 +1,25 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "version": "2",
+  "name": "CloudCode Desktop OSS",
+  "outputfilename": "CloudCodeDesktopOSS",
+  "frontend:dir": "./frontend",
+  "assetdir": "./frontend/dist",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "wailsjsdir": "./frontend",
+  "author": {
+    "name": "CloudCode Desktop OSS Contributors",
+    "email": ""
+  },
+  "info": {
+    "companyName": "CloudCode OSS",
+    "productName": "CloudCode Desktop OSS",
+    "productVersion": "1.0.0",
+    "copyright": "MIT License - CloudCode Desktop OSS Contributors",
+    "comments": "Open-source desktop bridge & MCP studio for Roblox Studio — v1.0.0 with Liquid Glass UI, CloudConnect remote control and the Cloud Agent"
+  },
+  "notes": "Root-exe layout: CloudCodeDesktopOSS.exe ships in the project ROOT. After `wails build`, run scripts/copy-exe-to-root.(sh|ps1) to copy build/bin/CloudCodeDesktopOSS(.exe) to the project root so skills/, data/, frontend/, extension/, and build/bin/ resolve directly next to the executable."
+}
